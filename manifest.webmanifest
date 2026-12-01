@@ -1,0 +1,11 @@
+{
+  "name": "H0 Betriebszentrale",
+  "short_name": "H0 Stellwerk",
+  "description": "Offline-WSSB-Gleisbildstellwerk für die Modellbahn",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1818",
+  "theme_color": "#173a30",
+  "icons": []
+}
