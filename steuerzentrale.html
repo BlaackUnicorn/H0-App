@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="de"><head><script src="offline-projects.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steuerzentrale · H0 Betriebszentrale</title>
+<meta name="theme-color" content="#172725"><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--dark:#10201e;--panel:#172c29;--border:#34534b;--muted:#a9c5b9;--mint:#9aefbf;--paper:#f0ede3;--ink:#131a19;--red:#d8534c;--yellow:#e2af3e;--green:#42b87f}
+*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:#0d1918;color:#eaf7ed}
+.top{display:flex;align-items:center;gap:14px;padding:17px 24px;border-bottom:1px solid #33564c;background:#152b27;flex-wrap:wrap}
+.logo{background:#75c79d;color:#113426;border-radius:12px;padding:10px;font-weight:950;letter-spacing:1px}
+.top h1{font-size:20px;margin:0}.top p{margin:2px 0 0;font-size:12px;color:#a6c4b8}
+.top a,.top button{border:1px solid #5b8675;border-radius:9px;padding:10px 13px;color:#e8f5ee;background:#234438;text-decoration:none;font:inherit;cursor:pointer}
+.top .actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:335px minmax(0,1fr);height:calc(100vh - 82px);min-height:600px}
+.sidebar{background:#112421;border-right:1px solid #33554b;overflow:auto;padding:20px 15px}
+.sidebar h2{margin:0 0 10px;font-size:15px;letter-spacing:.2px}
+.metricrow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+.metric{background:#1b3731;border:1px solid #3a5a50;border-radius:12px;padding:12px}
+.metric b{display:block;font-size:25px;font-weight:850;font-variant-numeric:tabular-nums}
+.metric small{display:block;font-size:11px;color:#bed3c9}
+.state{display:flex;align-items:center;justify-content:space-between;margin:9px 0 17px;color:#a4bcaf;font-size:12px}
+.filters{display:flex;gap:8px;margin-bottom:12px}
+input,select{width:100%;padding:10px;background:#0d211d;border:1px solid #466a5b;border-radius:9px;color:#fff;font:inherit}
+.notice{font-size:12px;color:#a7c3b4;padding:11px 12px;border:1px solid #31574b;border-radius:10px;background:#18342d;margin-bottom:14px}
+.eventlist{display:flex;flex-direction:column;gap:9px}
+.event{padding:10px 11px;background:#1a332d;border:1px solid #355348;border-radius:11px}
+.eventhead{display:flex;gap:7px;align-items:center;justify-content:space-between}
+.eventhead b{font-size:12px}.eventhead time{color:#92aea0;font-size:10px;white-space:nowrap}
+.event p{margin:5px 0;font-size:12px;color:#d3e2d9}
+.event button{width:100%;padding:8px 7px;margin-top:8px;background:#703c39;border:1px solid #bc7571;border-radius:8px;color:#fff;font-weight:750;cursor:pointer}
+.event button:disabled{opacity:.55;cursor:progress}.event .tag{font-size:10px;letter-spacing:.3px;color:#ecca87}
+.event.zs{border-left:3px solid #dca247}.event.shunt{border-left:3px solid #f1e7c9}.event.seal,.event.cap{border-left:3px solid #d45853}.event.route{border-left:3px solid #81b9de}
+@keyframes zs-center-white{0%,49.999%{fill:#fffefa}50%,100%{fill:#47534e}}
+.zs-center-white{animation:zs-center-white 1s steps(1,end) infinite}
+@media(prefers-reduced-motion:reduce){.zs-center-white{animation:none;fill:#fffefa!important}}
+
+main{overflow:auto;min-width:0;padding:24px;background:#10201e}
+.toolbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.toolbar h2{font-size:22px;letter-spacing:-.4px;margin:0}.toolbar p{color:#a7c4b8;font-size:12px;margin:5px 0 16px}
+.legend{display:flex;gap:17px;flex-wrap:wrap;font-size:12px;margin:4px 0 16px;color:#b8d1c5}
+.key{display:inline-flex;align-items:center;gap:6px}.key i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.key .rail{width:25px;height:0;border-top:2px solid #181d1c;border-radius:0}
+.connectionlist{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 15px}
+.connectionitem{display:inline-flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid #426558;border-radius:10px;background:#1a352f;font-size:12px;color:#e5f4ed;max-width:100%}
+.connectionitem small{font-size:11px;color:#a6c8b7}
+.connectiondot{width:15px;height:15px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0f2923;flex:0 0 auto}
+.connectionlabel{font-weight:850;font-variant-numeric:tabular-nums}
+.connectiontip{font-size:11px;color:#c0d8c9;margin-left:4px}
+.sheet{min-width:690px;border-radius:16px;border:1px solid #d0ccbd;background:var(--paper);box-shadow:0 16px 35px #0003;overflow:auto}
+.sheet svg{display:block;width:100%;height:auto;min-width:690px}
+.empty{padding:65px 20px;text-align:center;color:#293d37;font-size:15px}
+.bottomnote{font-size:12px;color:#9ebbad;padding:13px 0 4px;max-width:1000px}
+.status{color:#b4cbbf;font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr;height:auto}.sidebar{border-right:0;border-bottom:1px solid #406458;max-height:490px}.top{padding:12px 14px}main{padding:13px}.sheet{min-width:600px}.sheet svg{min-width:600px}}
+</style></head>
+<body><header class="top"><div class="logo">H0</div><div><h1>Steuerzentrale</h1><p>Gesamtnetz · Gleisbildübersicht · Betriebsmeldungen</p></div><div class="actions"><a href="index.html">← Startseite</a><button type="button" id="reload">↻ Aktualisieren</button></div></header>
+<div class="layout"><aside class="sidebar">
+ <h2>Übersicht</h2><div class="metricrow"><div class="metric"><b id="stationCount">0</b><small>Stellwerke</small></div><div class="metric"><b id="trainCount">0</b><small>Live-Züge</small></div><div class="metric"><b id="routeCount">0</b><small>Aktive Fahrstraßen</small></div><div class="metric"><b id="sealCount">0</b><small>Offene Plomben/Kappen</small></div></div>
+ <div class="state"><span id="sync">Lade Bahnhofsdaten …</span><span id="clock"></span></div>
+ <h2>Betriebsmeldungen</h2><div class="filters"><input id="query" type="search" placeholder="Bahnhof oder Meldung suchen…" aria-label="Meldungen filtern"></div>
+ <div class="notice">Eine geöffnete Zs-Plombe kannst du hier wieder versiegeln. Die Aktion setzt auch die rote Schutzkappe wieder auf, <b>ohne</b> das Zählwerk zurückzustellen.</div>
+ <div class="eventlist" id="events" aria-live="polite"></div>
+</aside><main><div class="toolbar"><div><h2>Vereinfachter Gesamtgleisplan</h2><p>Automatisch aus deinen WSSB-Stellwerken erzeugt. Nur Anzeige – hier lassen sich keine Fahrstraßen oder Signale bedienen.</p></div><span class="status" id="refreshState">Pläne werden geladen</span></div>
+<div class="legend"><span class="key"><i class="rail"></i>Gleis / Weiche</span><span class="key"><i style="background:var(--red)"></i>Signal Halt</span><span class="key"><i style="background:var(--green)"></i>Signal Fahrt</span><span class="key"><i style="background:var(--yellow)"></i>Halt erwarten</span><span class="key"><i style="background:#fffefa;border:1px solid #53605a"></i>Rangierfahrt</span><span class="key"><i style="background:#fffefa;border:1px dashed #53605a"></i>Zs blinkt weiß</span><span class="key"><i style="background:#879493"></i>Status unbekannt</span><span class="key"><i style="background:#326fc1"></i>Zug / Lok</span></div>
+<div class="connectionlist" id="connectionsLegend" aria-live="polite"></div>
+<div class="sheet" id="sheet"><div class="empty">Gleisbilder werden geladen …</div></div>
+<p class="bottomnote">Live-Signalstellungen, Fahrstraßen und simulierte Zugpositionen kommen von geöffneten Stellwerken im selben Browserprofil. Bei geschlossenen Stellwerken bleiben Gleisplan, zugewiesene DCC-Loks und gespeicherte Meldungen sichtbar; eine tatsächliche Lokposition lässt sich ohne Rückmelderdaten nicht ermitteln. Grau bedeutet „kein verlässlicher Live-Status“.</p>
+</main></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const same=(a,b)=>String(a||'').trim().toLocaleLowerCase('de-DE')===String(b||'').trim().toLocaleLowerCase('de-DE');
+const key=id=>'h0.betriebsfeld.wssb.station.'+String(id).toLocaleLowerCase('de-DE');
+const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('h0-steuerzentrale-v1'):null;
+let stations=[],plans=new Map(),lives=new Map(),waiters=new Map(),cloudReady=false,refreshBusy=false,refreshStamp=0;
+function readLocal(id){try{const p=JSON.parse(localStorage.getItem(key(id)));return p&&p.format==='h0-betriebsfeld-layout'&&Array.isArray(p.tiles)?p:null}catch{return null}}
+function validPlan(p){return p&&p.format==='h0-betriebsfeld-layout'&&Array.isArray(p.tiles)&&Number.isInteger(p.cols)&&Number.isInteger(p.rows)&&p.tiles.length===p.cols*p.rows}
+function active(s){const v=lives.get(String(s.id));return v&&Date.now()-v.at<8500?v:null}
+function planFor(s){const local=readLocal(s.id);const stored=plans.get(s.id);return local||stored?.data||null}
+async function request(kind,id,method='GET',data=null,rev=null){
+ let url='/api/cloud/data?kind='+encodeURIComponent(kind)+(id?'&id='+encodeURIComponent(id):'');
+ const opts={method,credentials:'same-origin',cache:'no-store',headers:{}};
+ if(method!=='GET'){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify({data,baseRevision:rev})}
+ const res=await fetch(url,opts),json=await res.json().catch(()=>({error:'Ungültige Serverantwort'}));
+ if(!res.ok)throw Object.assign(new Error(json.error||'HTTP '+res.status),{status:res.status});
+ return json;
+}
+async function getDirectory(){
+ const localSources=[];
+ for(const k of ['h0.fahrplan.v1','h0.station.directory.recovery.v1']){
+  try{const d=JSON.parse(localStorage.getItem(k));if(Array.isArray(d?.stations))localSources.push(d)}catch{}
+ }
+ let remote=null;
+ try{const found=await request('directory');if(found.exists&&Array.isArray(found.data?.stations)){remote=found.data;cloudReady=true}}catch(e){$('sync').textContent='Nur lokale Gleispläne · '+e.message}
+ const projects={stations:[]};
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i);if(!k?.startsWith('h0.betriebsfeld.wssb.station.'))continue;
+   const id=k.slice('h0.betriebsfeld.wssb.station.'.length);
+   let p;try{p=JSON.parse(localStorage.getItem(k))}catch(e){continue}
+   if(validPlan(p))projects.stations.push({id,name:String(p.name||id),recovered:true});
+  }
+ }catch(e){}
+ const all=new Map(),deleted=new Map();
+ for(const source of [remote,...localSources]){
+  for(const item of Array.isArray(source?.deletedStations)?source.deletedStations:[]){
+   const id=typeof item==='string'?item:String(item?.id||'');
+   if(id)deleted.set(id.toLocaleLowerCase('de-DE'),Math.max(deleted.get(id.toLocaleLowerCase('de-DE'))||0,Number(item?.at)||0));
+  }
+ }
+ for(const source of [remote,...localSources,projects]){
+  for(const s of Array.isArray(source?.stations)?source.stations:[]){
+   if(!s?.id)continue;
+   const id=String(s.id),norm=id.toLocaleLowerCase('de-DE'),removed=deleted.get(norm);
+   if(removed!==undefined&&Number(s.createdAt||0)<=removed)continue;
+   const old=all.get(norm);
+   if(!old||Number(s.updatedAt||0)>Number(old.updatedAt||0))all.set(norm,{...s,id,name:String(s.name||id)});
+  }
+ }
+ return [...all.values()];
+}
+async function refresh(force=false){
+ if(refreshBusy)return;refreshBusy=true;
+ try{
+  stations=await getDirectory();$('stationCount').textContent=stations.length;
+  if(!stations.length){$('sheet').innerHTML='<div class="empty">Noch keine Stellwerke vorhanden. Bitte erst auf der Startseite Bahnhöfe anlegen.</div>';return}
+  // Begrenzte Parallelität verhindert hunderte gleichzeitige Cloud-Anfragen.
+  for(let n=0;n<stations.length;n+=6){
+   await Promise.all(stations.slice(n,n+6).map(async s=>{
+    try{const remote=await request('station',s.id);if(remote.exists&&validPlan(remote.data))plans.set(s.id,{data:remote.data,rev:remote.revision,cloud:true});
+    else if(!plans.has(s.id)&&validPlan(readLocal(s.id)))plans.set(s.id,{data:readLocal(s.id),rev:null,cloud:false});
+    }catch{if(!plans.has(s.id)&&validPlan(readLocal(s.id)))plans.set(s.id,{data:readLocal(s.id),rev:null,cloud:false})}
+   }));
+  }
+  refreshStamp=Date.now();$('sync').textContent=cloudReady?'☁ Cloud + Browserdaten':'○ Lokale Bahnhofsdaten';
+  draw();
+ }catch(e){$('sync').textContent='Abruf fehlgeschlagen: '+e.message}
+ finally{refreshBusy=false;$('refreshState').textContent='Letzter Abruf: '+new Date().toLocaleTimeString('de-DE')}
+}
+const track=new Set(['straight','diagonal','angle','turnout','turnoutRight','cross','end','signal','signalCombo','signalShunt','signalDistant','signalMulti','signalBlock','signalPart','shunt','ziel','trainNumber','numberPart']);
+const sigTypes=new Set(['signal','signalCombo','signalShunt','signalDistant','signalMulti','signalBlock','shunt']);
+const dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+// Gleiselemente ohne Neuzeichnung aus ihrer Original-Drehung (45-Grad-Schritte).
+// Signalfortsetzungen uebernehmen die Orientierung des Hauptsignals.
+function tileRotation(t,index,layout){
+ let rotation=Number(t.rot)||0;
+ if(t.type!=='signalPart'||!layout||index<0)return ((rotation%8)+8)%8;
+ const col=index%layout.cols,row=Math.floor(index/layout.cols);
+ const ownerTypes=new Set(['signal','signalCombo','signalMulti','signalBlock']);
+ for(let direction=0;direction<8;direction++){
+  const x=col-dirs[direction][0],y=row-dirs[direction][1];
+  if(x<0||y<0||x>=layout.cols||y>=layout.rows)continue;
+  const signal=layout.tiles[y*layout.cols+x];
+  if(ownerTypes.has(signal?.type)&&((Number(signal.rot)||0)%8+8)%8===direction)return direction;
+ }
+ return ((rotation%8)+8)%8;
+}
+function ports(t,index=-1,layout=null){
+ const rot=tileRotation(t,index,layout),sh=d=>(d+rot)%8;
+ switch(t.type){
+ case 'straight':case 'signal':case 'signalCombo':case 'signalShunt':case 'signalDistant':case 'signalMulti':case 'signalBlock':case 'signalPart':case 'shunt':case 'ziel':case 'trainNumber':case 'numberPart':return [sh(0),sh(4)];
+ case 'diagonal':return [sh(7),sh(3)];
+ case 'angle':return [sh(2),sh(0)];
+ case 'turnout':return [sh(4),sh(0),sh(6)];
+ case 'turnoutRight':return [sh(4),sh(0),sh(2)];
+ case 'cross':return [sh(0),sh(4),sh(2),sh(6)];
+ case 'end':return [sh(4)];
+ default:return [];
+ }
+}
+function extents(p){
+ let minX=p.cols,minY=p.rows,maxX=0,maxY=0,found=false;
+ p.tiles.forEach((t,i)=>{if(!track.has(t.type)&&!t.arrowTop&&!t.arrowBottom)return;const x=i%p.cols,y=Math.floor(i/p.cols);
+ minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);found=true});
+ return found?{minX,maxX,minY,maxY,w:maxX-minX+1,h:maxY-minY+1}:{minX:0,maxX:Math.min(15,p.cols-1),minY:0,maxY:Math.min(6,p.rows-1),w:Math.min(16,p.cols),h:Math.min(7,p.rows)};
+}
+// Jedes physische Streckenende wird aus dem gespeicherten Stellwerk abgeleitet.
+ // Zwei Blockpfeile (oben/unten) auf derselben Kachel zaehlen dabei als EIN Ende.
+ const CONNECTION_COLORS=[
+  '#ce345f','#2379bf','#16846a','#9848b8','#c16c15','#0b8d9d',
+  '#8162c5','#ac3b30','#568320','#b43c80','#207b52','#606eb3',
+  '#b36435','#377ba8','#8e5c25','#aa3970'
+ ];
+ function connectionColor(index){
+  if(index<CONNECTION_COLORS.length)return CONNECTION_COLORS[index];
+  return 'hsl('+Math.round((index*137.508)%360)+' 68% 38%)';
+ }
+ function collectConnections(knownStations){
+  const ends=[];
+  const parsePeer=raw=>{try{
+   const a=JSON.parse(String(raw||''));
+   return Array.isArray(a)&&a.length===3&&typeof a[0]==='string'&&
+    Number.isInteger(a[1])&&['top','bottom','solo'].includes(a[2])?a:null;
+  }catch{return null}};
+  for(const s of knownStations){
+   const layout=planFor(s);if(!validPlan(layout))continue;
+   for(let i=0;i<layout.tiles.length;i++){
+    const t=layout.tiles[i],seenLegacy=new Set();
+    for(const [side,arrow] of [['top',t.arrowTop],['bottom',t.arrowBottom],
+     ['solo',t.type==='arrow'||t.type==='arrowLamp'?t:null]]){
+     if(!arrow)continue;
+     const ownRef=JSON.stringify([String(s.id),i,side]);
+     const peer=parsePeer(arrow.peerArrow);
+     let destination=peer?.[0]||String(arrow.targetStation||'').trim();
+     const target=knownStations.find(x=>same(x.id,destination)||same(x.name,destination));
+     if(!target||target.id===s.id&&(!peer||peer[1]===i&&peer[2]===side))continue;
+     const interfaceId=String(arrow.interfaceId||'').trim();
+     // Alte Doppel-Blockpfeile ohne Direktverbindung sind ein Anschluss.
+     if(!peer){
+      if(!interfaceId||destination.toUpperCase()==='KI')continue;
+      const key=target.id+'|'+interfaceId;
+      if(seenLegacy.has(key))continue;
+      seenLegacy.add(key);
+     }
+     ends.push({stationId:s.id,stationName:s.name,targetId:target.id,
+      interfaceId,tile:i,side,peerArrow:peer?JSON.stringify(peer):'',uid:ownRef});
+    }
+   }
+  }
+  ends.sort((a,b)=>a.stationId.localeCompare(b.stationId,'de')
+   ||a.tile-b.tile||a.side.localeCompare(b.side));
+  const paired=[],unpaired=[],used=new Set();
+  for(const end of ends){
+   if(used.has(end.uid))continue;
+   let other=null;
+   if(end.peerArrow){
+    // Jedes Pfeilpaar ist EXAKT 1:1, unabhaengig von Bahnhofswahl und Interface-ID.
+    other=ends.find(e=>e.uid===end.peerArrow&&e.peerArrow===end.uid);
+   }else if(end.interfaceId){
+    const own=ends.filter(e=>!e.peerArrow&&e.stationId===end.stationId&&e.targetId===end.targetId&&e.interfaceId===end.interfaceId);
+    const peers=ends.filter(e=>!e.peerArrow&&e.stationId===end.targetId&&e.targetId===end.stationId&&e.interfaceId===end.interfaceId);
+    if(own.length===1&&peers.length===1)other=peers[0];
+   }
+   if(other&&!used.has(other.uid)){
+    paired.push({key:[end.uid,other.uid].sort().join('|'),interfaceId:end.interfaceId||other.interfaceId,
+     ends:[end,other]});
+    used.add(end.uid);used.add(other.uid);
+   }else{unpaired.push(end);used.add(end.uid)}
+  }
+  paired.sort((a,b)=>a.key.localeCompare(b.key,'de'));
+  paired.forEach((g,i)=>{g.number=i+1;g.color=connectionColor(i)});
+  return {paired,unpaired};
+ }
+ function renderConnectionLegend(connection){
+  const matched=connection.paired.map(g=>{
+   const a=g.ends[0],b=g.ends[1];
+   const explanation=a.stationName+' ↔ '+b.stationName+(g.interfaceId?' · '+g.interfaceId:'');
+   return '<div class="connectionitem" title="'+esc(explanation)+'"><span class="connectiondot" style="background:'+g.color+'"></span>'+
+    '<span class="connectionlabel">Strecke '+g.number+'</span><span>'+esc(a.stationName)+' ↔ '+esc(b.stationName)+'</span>'+
+    (g.interfaceId?'<small>'+esc(g.interfaceId)+'</small>':'')+'</div>';
+  });
+  const unpaired=connection.unpaired.length?
+   '<div class="connectionitem" title="Eine passende Rueckverbindung mit gleicher Interface-ID fehlt"><span class="connectiondot" style="background:#8c9793"></span>'+
+   '<span>'+connection.unpaired.length+' unvollständig verknüpfte(s) Ende(n)</span></div>':[];
+  $('connectionsLegend').innerHTML=matched.join('')+(unpaired||'');
+  if(!matched.length&&!connection.unpaired.length)
+   $('connectionsLegend').innerHTML='<div class="connectiontip">Noch keine Streckenverbindungen zwischen Stellwerken konfiguriert.</div>';
+ }
+ function connectionMarker(end,color,number,st,loc){
+  const {p,ext,cell}=st;
+  const tile=p.tiles[end.tile];if(!tile)return '';
+  let [cx,cy]=loc(end.tile);
+  if(end.peerArrow&&end.side==='top')cy-=Math.max(7,cell*.38);
+  if(end.peerArrow&&end.side==='bottom')cy+=Math.max(7,cell*.38);
+  const x=end.tile%p.cols,y=Math.floor(end.tile/p.cols);
+  const centerX=(ext.minX+ext.maxX)/2,centerY=(ext.minY+ext.maxY)/2;
+  const outward=[x-centerX,y-centerY];
+  const directions=ports(tile,end.tile,p);
+  let d=0;
+  if(directions.length){
+   // Laengsrichtung des Gleises nach aussen: farbiger Endstutzen,
+   // ohne dass das restliche schwarze Gleis umgefaerbt wird.
+   d=[...directions].sort((a,b)=>
+    (dirs[b][0]*outward[0]+dirs[b][1]*outward[1])-
+    (dirs[a][0]*outward[0]+dirs[a][1]*outward[1]))[0];
+  }else{
+   d=Math.abs(outward[0])>=Math.abs(outward[1])?(outward[0]>=0?0:4):(outward[1]>=0?2:6);
+  }
+  const dx=dirs[d][0],dy=dirs[d][1];
+  const x2=cx+dx*cell*.48,y2=cy+dy*cell*.48;
+  const x1=cx+dx*cell*.05,y1=cy+dy*cell*.05;
+  const label=number==='?'?'Unvollständige Verbindung':'Strecke '+number;
+  const tooltip=label+' · '+end.stationName+' → '+end.targetId+
+   (end.interfaceId?' · Interface '+end.interfaceId:'');
+  return '<g><title>'+esc(tooltip)+'</title>'+
+   '<path d="M'+x1.toFixed(2)+' '+y1.toFixed(2)+' L'+x2.toFixed(2)+' '+y2.toFixed(2)+
+   '" stroke="'+color+'" stroke-width="4" stroke-linecap="round"/>'+
+   '<circle cx="'+x2.toFixed(2)+'" cy="'+y2.toFixed(2)+'" r="7" fill="'+color+'" stroke="#fffefa" stroke-width="1.7"/>'+
+   '<text x="'+x2.toFixed(2)+'" y="'+(y2+3.1).toFixed(2)+
+   '" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="850">'+number+'</text></g>';
+ }
+ function draw(){
+ const valid=stations.filter(s=>validPlan(planFor(s)));
+ if(!valid.length){$('sheet').innerHTML='<div class="empty">Keine gespeicherten Gleispläne gefunden. Öffne deine Stellwerke mindestens einmal und speichere sie.</div>';drawEvents();return}
+ const connections=collectConnections(valid);
+ renderConnectionLegend(connections);
+ const W=1160,boxX=22,boxW=1116,pad=34;
+ const placed=[],positions=new Map();
+ let y=22;
+ for(const station of valid){
+  const p=planFor(station),ext=extents(p),cell=Math.min(25,Math.max(8,Math.floor((boxW-2*pad)/(ext.w+1))));
+  const height=Math.max(138,ext.h*cell+118);
+  placed.push({s:station,p,ext,cell,y,boxX,boxW,height});
+  positions.set(station.id,{y,center:y+height/2,place:placed[placed.length-1]});
+  y+=height+23;
+ }
+ let output='<svg viewBox="0 0 '+W+' '+(y+24)+'" role="img" aria-label="Gesamter vereinfachter Gleisplan aller Stellwerke"><rect width="'+W+'" height="'+(y+24)+'" fill="#f0ede3"/>';
+
+ for(const st of placed){
+  const {s,p,ext,cell,y,boxX,boxW,height}=st,v=active(s);
+  const x0=boxX+pad,y0=y+76;
+  output+='<rect x="'+boxX+'" y="'+y+'" width="'+boxW+'" height="'+height+'" rx="12" fill="#fbfaf4" stroke="#cbc7b9"/>';
+  output+='<text x="'+(boxX+20)+'" y="'+(y+27)+'" font-size="18" font-weight="800" fill="#14231f">'+esc(s.name)+'</text>';
+  output+='<text x="'+(boxX+20)+'" y="'+(y+46)+'" font-size="11" fill="#62726a">'+esc(p.cols+' × '+p.rows+' Rasterfelder · '+(v?'● LIVE – Stellwerk geöffnet':'○ letzter Planstand / keine Live-Verbindung'))+'</text>';
+  output+='<text x="'+(boxX+boxW-18)+'" y="'+(y+29)+'" text-anchor="end" font-size="11" fill="#52685b">'+(v?v.routes.length+' Fahrstraßen · '+v.trains.length+' Züge':'Live-Status unbekannt')+'</text>';
+  const loc=(i)=>{const a=i%p.cols,b=Math.floor(i/p.cols);return [x0+(a-ext.minX+.5)*cell,y0+(b-ext.minY+.5)*cell]};
+  for(let i=0;i<p.tiles.length;i++){
+   const t=p.tiles[i],ps=ports(t,i,p);
+   if(!ps.length)continue;
+   const [cx,cy]=loc(i);
+   // Portkoordinaten gehen bis an die Rasterkante. Benachbarte Linien
+   // schließen exakt aneinander an, auch bei gedrehten 45-Grad-Stuecken.
+   const endpoint=d=>[cx+dirs[d][0]*cell/2,cy+dirs[d][1]*cell/2];
+   const rail=(a,b)=>{
+    const [ax,ay]=endpoint(a),[bx,by]=endpoint(b);
+    return '<path d="M'+ax.toFixed(2)+' '+ay.toFixed(2)+' L'+bx.toFixed(2)+' '+by.toFixed(2)+'" stroke="#131a18" stroke-width="1.7" fill="none" stroke-linecap="butt"/>';
+   };
+   if(t.type==='turnout'||t.type==='turnoutRight'){
+    // Hauptgleis UND Abzweig bleiben im stark vereinfachten Gleisbild erhalten.
+    output+=rail(ps[0],ps[1])+rail(ps[0],ps[2]);
+   }else if(t.type==='cross'){
+    output+=rail(ps[0],ps[1])+rail(ps[2],ps[3]);
+   }else if(ps.length>=2){
+    output+=rail(ps[0],ps[1]);
+   }else if(ps.length===1){
+    const [ax,ay]=endpoint(ps[0]);
+    output+='<path d="M'+ax.toFixed(2)+' '+ay.toFixed(2)+' L'+cx.toFixed(2)+' '+cy.toFixed(2)+'" stroke="#131a18" stroke-width="1.7" fill="none"/>';
+   }
+  }
+  if(v){
+   for(const i of v.occupations||[]){if(!p.tiles[i]||!ports(p.tiles[i],i,p).length)continue;const [x1,y1]=loc(i);output+='<circle cx="'+x1+'" cy="'+y1+'" r="2.7" fill="#d3534e" opacity=".8"/>'}
+   for(const route of v.routes){if(route.stage==='pendingRelease')continue;for(const i of route.path||[]){if(!p.tiles[i])continue;const [x1,y1]=loc(i);output+='<circle cx="'+x1+'" cy="'+y1+'" r="1.8" fill="#e1ae45" opacity=".85"/>'}}
+  }
+  for(let i=0;i<p.tiles.length;i++){
+   const t=p.tiles[i];if(!sigTypes.has(t.type))continue;const [cx,cy]=loc(i);
+   const liveSignal=v?.signals?.find(a=>a.i===i);
+   const aspect=liveSignal?.aspect;
+   // Weiss blinkend bei Zs, weiss dauerhaft bei eingeschaltetem Rangiersignal.
+   const zsBlink=!!liveSignal?.zsBlink;
+   const shunt=!!liveSignal?.shunt;
+   const color=zsBlink||shunt?'#fffefa':!v?'#899a93':aspect==='green'?'#38b579':aspect==='yellow'?'#ebaf35':aspect==='red'?'#d3544d':'#899a93';
+   const description=zsBlink?'Zs: weisses Blinklicht':shunt?'Rangierfahrt: weisses Licht':v?aspect||'unbekannt':'Status unbekannt';
+   const pulse=zsBlink?' class="zs-center-white" style="animation-delay:-'+(Date.now()%1000)+'ms"':'';
+   output+='<circle cx="'+cx+'" cy="'+(cy-6.5)+'" r="4.3" fill="'+color+'" stroke="#202522" stroke-width="1.25"'+pulse+'><title>'+esc((t.label||'Signal '+i)+' – '+description)+'</title></circle>';
+   if(t.label&&cell>=14)output+='<text x="'+(cx+6)+'" y="'+(cy-10)+'" font-size="8.5" font-weight="700" fill="#4a514c">'+esc(t.label.slice(0,9))+'</text>';
+  }
+  // Gepruefte Zug-/Lokpositionen: simulierte Position LIVE, DCC nur als Gleiszuweisung.
+  const taken=new Set();
+  if(v)for(const tr of v.trains){const i=Number(tr.at);if(!Number.isInteger(i)||i<0||i>=p.tiles.length)continue;const [cx,cy]=loc(i);
+   taken.add(i);const label=tr.number||tr.name||'Zug '+tr.id;
+   output+='<g><rect x="'+(cx-24)+'" y="'+(cy-25)+'" width="48" height="16" rx="4" fill="#2b67bc" stroke="#15315c"/><text x="'+cx+'" y="'+(cy-14)+'" font-size="9" font-weight="800" text-anchor="middle" fill="#fff">'+esc(String(label).slice(0,13))+'</text><title>'+esc(tr.name+' · '+tr.status)+'</title></g>';
+  }
+  const assigned=p.metadata?.locoAssignments||{};
+  for(const [gleis,locomotive] of Object.entries(assigned)){
+   const idx=p.tiles.findIndex((t,i)=>t.type==='trainNumber'&&String(t.addr||'')===String(gleis));
+   if(idx<0||taken.has(idx))continue;
+   const [cx,cy]=loc(idx);const adr=Number(locomotive?.address)||0;
+   output+='<g><rect x="'+(cx-25)+'" y="'+(cy+5)+'" width="50" height="15" rx="3" fill="#d8e6f4" stroke="#45698d" stroke-dasharray="3 2"/><text x="'+cx+'" y="'+(cy+16)+'" text-anchor="middle" font-size="9" fill="#214360">DCC '+esc(adr||'–')+'</text><title>Lok für Gleis '+esc(gleis)+' zugeordnet – keine bestätigte Position</title></g>';
+  }
+  const sealN=p.tiles.filter(t=>t.type==='zs'&&(t.zsSealBroken||t.zsCapRemoved)).length;
+  if(sealN)output+='<text x="'+(boxX+boxW-18)+'" y="'+(y+height-13)+'" text-anchor="end" fill="#a5433e" font-weight="800" font-size="11">'+sealN+' offene Zs-Plombe(n)</text>';
+  // Farbe und Nummer direkt auf der Anschlusskachel anzeigen.
+  for(const g of connections.paired)
+   for(const end of g.ends)
+    if(end.stationId===s.id)output+=connectionMarker(end,g.color,g.number,st,loc);
+  for(const end of connections.unpaired)
+   if(end.stationId===s.id)output+=connectionMarker(end,'#8c9793','?',st,loc);
+ }
+ // Die gemeinsame Farbe beider Anschlussenden definiert eindeutig die
+ // Verbindung; keine geografische Streckenfuehrung zwischen Gleisplanboxen erfinden.
+ output+='</svg>';$('sheet').innerHTML=output;
+ const live=stations.map(s=>active(s)).filter(Boolean);
+ $('trainCount').textContent=live.reduce((n,x)=>n+x.trains.length,0);
+ $('routeCount').textContent=live.reduce((n,x)=>n+x.routes.length,0);
+ $('sealCount').textContent=valid.reduce((n,s)=>n+planFor(s).tiles.filter(t=>t.type==='zs'&&(t.zsSealBroken||t.zsCapRemoved)).length,0);
+ drawEvents();
+}
+function drawEvents(){
+ const search=$('query').value.toLocaleLowerCase('de-DE').trim(),events=[];
+ // Keine Historie: ausschließlich offene Plomben, vorhandene Fahrstraßen
+ // sowie gerade leuchtende Rangier- und Zs-Signale.
+ for(const station of stations){
+  const p=planFor(station);
+  if(!validPlan(p))continue;
+  const live=active(station);
+  for(let i=0;i<p.tiles.length;i++){
+   const t=p.tiles[i];
+   if(t.type==='zs'&&(t.zsSealBroken||t.zsCapRemoved)){
+    const state=t.zsCapRemoved?'Plombe und Schutzkappe entfernt':'Plombe entfernt · Schutzkappe noch aufgesetzt';
+    events.push({id:'seal-'+station.id+'-'+i,kind:'seal',tile:i,stationId:station.id,stationName:station.name,
+     text:(t.label||'Zs-Taste')+': '+state,open:true});
+   }
+  }
+  if(!live)continue;
+  for(const route of live.routes||[]){
+   if(!Number.isInteger(route.start)||!Number.isInteger(route.end))continue;
+   if(route.stage==='removed'||route.stage==='cancelled')continue;
+   const from=p.tiles[route.start]?.label||'Signal '+route.start,to=p.tiles[route.end]?.label||'Signal '+route.end;
+   events.push({id:'route-'+station.id+'-'+route.id,kind:'route',stationId:station.id,stationName:station.name,
+    text:'Fahrstraße '+from+' → '+to+' · '+(route.stage==='running'?'Zug fährt':route.stage==='pendingRelease'?'Auflösung läuft':'eingestellt')});
+  }
+  for(const signal of live.signals||[]){
+   if(!Number.isInteger(signal.i))continue;
+   const t=p.tiles[signal.i];if(!t)continue;
+   const name=t.label||'Signal '+signal.i;
+   if(signal.zsBlink)events.push({id:'zs-'+station.id+'-'+signal.i,kind:'zs',stationId:station.id,stationName:station.name,
+    text:'Zs am '+name+' · weißes Blinklicht aktiv'});
+   else if(signal.shunt)events.push({id:'rs-'+station.id+'-'+signal.i,kind:'shunt',stationId:station.id,stationName:station.name,
+    text:'Rangiersignal '+name+' · weißes Licht aktiv'});
+  }
+ }
+ const list=events.filter(e=>!search||(e.stationName+' '+e.text).toLocaleLowerCase('de-DE').includes(search))
+  .sort((a,b)=>(b.open?1:0)-(a.open?1:0)||a.stationName.localeCompare(b.stationName,'de')||String(a.id).localeCompare(String(b.id))).slice(0,100);
+ $('events').innerHTML=list.length?list.map(e=>{
+  const station=stations.find(s=>s.id===e.stationId),p=station?planFor(station):null;
+  const tile=p?.tiles?.[Number(e.tile)];
+  const canRearm=e.kind==='seal'&&tile?.type==='zs'&&(tile.zsSealBroken||tile.zsCapRemoved);
+  const label=e.kind==='route'?'FAHRSTRAẞE':e.kind==='zs'?'ZS-BLINKLICHT':e.kind==='shunt'?'RANGIERSIGNAL':'PLOMBE / KAPPE';
+  return '<article class="event '+esc(e.kind)+'"><div class="eventhead"><b>'+esc(e.stationName)+'</b><time>AKTIV</time></div>'+
+   '<span class="tag">'+label+'</span><p>'+esc(e.text)+'</p>'+
+   (canRearm?'<button type="button" data-rearm="'+esc(e.stationId)+'" data-tile="'+Number(e.tile)+'">Plombe + Kappe wieder aufsetzen</button>':'')+'</article>';
+ }).join(''):'<div class="notice">Keine aktuellen Betriebsmeldungen.</div>';
+}
+async function rearm(stationId,tile,button){
+ const station=stations.find(s=>s.id===stationId);if(!station)return;
+ const p=planFor(station),t=p?.tiles?.[tile];if(t?.type!=='zs'||(!t.zsSealBroken&&!t.zsCapRemoved)){draw();return}
+ if(button)button.disabled=true;
+ try{
+  const v=active(station);
+  if(v&&channel){
+   const requestId='rearm-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+   const ack=new Promise(resolve=>{
+    const timeout=setTimeout(()=>{waiters.delete(requestId);resolve(false)},3000);
+    waiters.set(requestId,()=>{clearTimeout(timeout);waiters.delete(requestId);resolve(true)});
+   });
+   channel.postMessage({type:'rearm',stationId,tile,requestId});
+   if(!await ack)throw Error('Das geöffnete Stellwerk hat die Anforderung nicht bestätigt. Bitte Stellwerk öffnen und Verbindung prüfen.');
+   const local=readLocal(stationId);if(local)plans.set(stationId,{data:local,cloud:false});
+   $('sync').textContent='✓ Plombe und Schutzkappe im geöffneten Stellwerk wieder aufgesetzt';
+   draw();return;
+  }
+  // Geschlossenes Stellwerk: immer mit aktueller Cloud-Revision lesen, nicht blind überschreiben.
+  let response=null;
+  try{response=await request('station',stationId)}catch(e){if(!validPlan(readLocal(stationId)))throw Error('Weder Cloud noch lokaler Gleisplan erreichbar: '+e.message)}
+  const source=response?.exists&&validPlan(response.data)?response.data:readLocal(stationId);
+  if(!validPlan(source))throw Error('Gleisplan nicht gefunden');
+  const next=JSON.parse(JSON.stringify(source)),z=next.tiles[tile];
+  if(z?.type!=='zs')throw Error('Zs-Taste wurde im Gleisbild verändert');
+  z.zsSealBroken=false;z.zsCapRemoved=false;
+  next.metadata=next.metadata||{};
+  next.metadata.centralEvents=[{id:'rearm-'+Date.now(),kind:'rearm',at:Date.now(),tile,text:'Plombe und Schutzkappe wieder aufgesetzt · '+(z.label||'Zs-Taste')},...(next.metadata.centralEvents||[])].slice(0,100);
+  if(response?.exists){
+   const saved=await request('station',stationId,'PUT',next,response.revision);
+   plans.set(stationId,{data:next,rev:saved.revision,cloud:true});
+  }else if(cloudReady){
+   const saved=await request('station',stationId,'PUT',next,null);
+   plans.set(stationId,{data:next,rev:saved.revision,cloud:true});
+  }else plans.set(stationId,{data:next,rev:null,cloud:false});
+  localStorage.setItem(key(stationId),JSON.stringify(next));
+  $('sync').textContent='✓ '+station.name+': Schutzkappe und Plombe wieder angebracht';
+  draw();
+ }catch(e){$('sync').textContent='Aktion fehlgeschlagen: '+e.message;draw()}
+ finally{if(button)button.disabled=false}
+}
+if(channel)channel.onmessage=e=>{
+ const m=e.data;if(!m||typeof m!=='object')return;
+ if(m.type==='state'&&m.stationId){lives.set(String(m.stationId),m);draw()}
+ if(m.type==='rearm-ack'&&waiters.has(m.requestId))waiters.get(m.requestId)();
+};
+$('events').addEventListener('click',e=>{const b=e.target.closest('button[data-rearm]');if(!b)return;rearm(b.dataset.rearm,Number(b.dataset.tile),b)});
+$('reload').onclick=()=>refresh(true);
+$('query').addEventListener('input',drawEvents);
+window.addEventListener('storage',e=>{if(e.key==='h0.fahrplan.v1')refresh();else if(e.key?.startsWith('h0.betriebsfeld.wssb.station.'))draw()});
+function hello(){if(channel)channel.postMessage({type:'hello'})}
+$('clock').textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+setInterval(()=>{
+ $('clock').textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+ draw();hello();
+ if(Date.now()-refreshStamp>30000)refresh();
+},4000);
+hello();refresh();
+})();
+</script>
+</body></html>
