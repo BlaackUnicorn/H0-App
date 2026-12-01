@@ -1,0 +1,218 @@
+<!doctype html><html lang="de"><head><script src="offline-projects.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>H0 Betriebszentrale · Fahrplan</title><style>
+:root{color-scheme:dark;--bg:#101c1c;--panel:#1a2d2b;--card:#203a35;--line:#3c5c54;--fg:#e5f2ec;--muted:#a7c2b9;--accent:#69d4a4;--amber:#ffcb73;--red:#e97879}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px system-ui,Arial,sans-serif;color:var(--fg)}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid #4b7065;background:#2b4e44;color:var(--fg);border-radius:7px;padding:10px 13px;font-weight:650}button:hover{filter:brightness(1.13)}button.primary{background:#318060;border-color:#65b68d}button.secondary{background:#243c37}button.danger{background:#522f30;border-color:#855252}button:disabled{opacity:.45;cursor:default}header{background:#142421;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 21px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:13px}.logo{background:#3b806c;border-radius:8px;padding:12px;font-weight:850;font-size:19px}.brand strong{font-size:18px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.head-actions{display:flex;gap:6px;flex-wrap:wrap}main{max-width:1480px;margin:auto;padding:20px;display:grid;grid-template-columns:285px minmax(0,1fr);gap:18px}aside,.panel{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:17px;min-width:0}aside h2,.panel h2{margin:0 0 10px;font-size:17px}.sub{font-size:12px;line-height:1.55;color:var(--muted)}.station{display:flex;gap:7px;align-items:center;border:1px solid #426257;padding:9px;border-radius:8px;margin-top:8px;background:#203b34}.station .name{min-width:0;flex:1}.station strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.station small{font-size:11px;color:var(--muted)}.station button{padding:6px 8px;font-size:12px}.tag{display:inline-flex;align-items:center;gap:5px;border:1px solid #4c675e;border-radius:999px;padding:3px 8px;color:#c4dbd0;font-size:11px}.tag.live{color:#87ebb7;border-color:#428865;background:#214333}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.row.between{justify-content:space-between}.grow{flex:1}.full{width:100%}.box{background:#152824;border:1px solid #34544b;padding:12px;border-radius:9px}.stack{display:flex;flex-direction:column;gap:13px}.field label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;border:1px solid #47665b;background:#11221e;border-radius:7px;color:var(--fg);padding:10px;min-height:39px}.field input:focus,.field select:focus{outline:2px solid #66ba8e;outline-offset:1px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.span2{grid-column:span 2}.span3{grid-column:span 3}.stat{background:#1f3a34;border:1px solid #3a6554;border-radius:9px;padding:13px}.stat b{font-size:23px;display:block;margin-top:2px}.stat span{font-size:11px;color:var(--muted)}.divider{border-top:1px solid var(--line);margin:15px 0}.tablewrap{overflow:auto;max-width:100%}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}th{text-align:left;color:#b8d4c6;font-size:10px;letter-spacing:.8px;text-transform:uppercase;padding:11px 9px;border-bottom:1px solid #466257}td{padding:10px 9px;border-bottom:1px solid #365249}tbody tr:hover{background:#2a4840}.number{font-weight:800;color:#e4f2e7;font-variant-numeric:tabular-nums}.time{font-variant-numeric:tabular-nums;font-weight:750;color:#bfe8cf}.muted{color:var(--muted)}.dim{color:#d5b56c}.actions button{padding:5px 8px;font-size:11px}.empty{text-align:center;color:var(--muted);padding:30px}.alert{border:1px solid #9a6a4e;background:#4b3528;color:#ffdbb6;padding:11px;border-radius:9px;font-size:12px}.ok{border:1px solid #3b8261;background:#204936;color:#a9edc0;padding:11px;border-radius:9px;font-size:12px}footer{color:#a7bcb2;text-align:center;padding:14px;font-size:11px}.helper{font-size:11px;color:var(--muted)}.search{min-width:150px}.compact{padding:8px 10px!important}.hidden{display:none!important}#notify{position:fixed;z-index:100;bottom:20px;left:50%;transform:translateX(-50%);background:#e2f5e7;color:#16372c;padding:12px 19px;border-radius:9px;box-shadow:0 6px 20px #0006;display:none;max-width:90vw}#notify.show{display:block}@media(max-width:1030px){main{grid-template-columns:1fr}aside{order:2}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){main{padding:10px;gap:10px}header{padding:12px}.brand strong{font-size:14px}.grid,.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.span2,.span3{grid-column:span 2}aside,.panel{padding:12px}button{padding:9px}h2{font-size:15px!important}}
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#173a30"></head><body><header><div class="brand"><span class="logo">FPL</span><div><strong>H0 BETRIEBSZENTRALE</strong><small>FAHRPLAN · ZUGLÄUFE · STELLWERK-ANBINDUNG · V0.2 · AUTOMATIK</small></div></div><div class="head-actions"><button class="secondary" id="refresh">↻ Stellwerke suchen</button><button id="export">⇩ Fahrplan-JSON</button><button id="csv">⇩ CSV</button><button id="import">⇧ Import</button><input type="file" id="file" accept="application/json,.json" hidden></div></header>
+<div style="padding:10px 22px;background:#17322d;border-bottom:1px solid #3a6458"><a href="#" id="embeddedHome" style="color:#b8ffe0;font-weight:750;text-decoration:none">⌂ Zur Startseite</a> <span style="color:#abc3b9;margin-left:12px;font-size:12px">Fahrplanzentrale</span></div><main><aside><h2>Bahnhöfe & Stellwerke</h2><p class="sub">Über „Bahnhof hinzufügen“ weitere Bahnhöfe anlegen. Jeder erhält ein eigenes Gleisbild und eigene Speicherung. Wenn die Stellwerkseite in einem weiteren Tab derselben Website geöffnet ist, erscheint sie hier als <b>Verbunden</b>.</p><div id="stationList"></div><div class="divider"></div><div class="field"><label for="stationName">Bahnhof hinzufügen</label><input id="stationName" maxlength="60" placeholder="z. B. Neustadt West"></div><div class="row" style="margin-top:8px"><button class="primary full" id="addStation">+ Bahnhof hinzufügen</button></div><div class="divider"></div><div class="box sub"><strong>Verbindung:</strong> Öffne die Stellwerke über die Buttons hier. Die Kommunikation funktioniert in aktuellen Browsern auf derselben Website/Adresse. Ohne Verbindung kannst du den Fahrplan trotzdem vollständig bearbeiten und als JSON speichern.</div><div class="divider"></div><h2>Aufträge an Stellwerke</h2><p class="sub">Per „Senden“ erhält das gewählte Stellwerk einen Fahrauftrag mit Zugnummer, Gleis und Zeit. Der Fahrdienstleiter stellt die Fahrstraße dort weiterhin manuell.</p><div id="bridgeMessage" class="helper">Verbindung wird gesucht …</div></aside>
+<div class="stack"><section class="panel" id="dispatchPanel" style="border-color:#4c8a73"><div class="row between"><div><h2>🚦 Fahrplan-Automatik · Simulation</h2><p class="sub">Fährt nur mit Stellwerken im Zustand AUS. Zugübergabe erst nach bestätigter Ausfahrt in den Verbindungsblock. Keine Z21-Hardwaresteuerung.</p></div><span class="tag" id="autoRunState">GESTOPPT</span></div><div class="row" style="margin:12px 0"><label for="autoDate" style="margin:0">Datum</label><input id="autoDate" type="date" style="width:150px;background:#132721;color:#e5f2ec;border:1px solid #58766b;padding:8px;border-radius:6px"><label for="modelClock" style="margin:0">Modellzeit</label><input id="modelClock" type="time" value="12:00" style="width:115px;background:#132721;color:#e5f2ec;border:1px solid #58766b;padding:8px;border-radius:6px"><label for="clockSpeed" style="margin:0">Tempo</label><select id="clockSpeed" style="background:#132721;color:#e5f2ec;padding:8px;border-radius:6px"><option value="1">1 Min./Sek.</option><option value="5">5 Min./Sek.</option><option value="10">10 Min./Sek.</option></select><button id="autoStart" class="primary">▶ Automatik starten</button><button id="autoStop" class="danger">■ Stoppen</button><button id="autoReset" class="secondary">↺ Lauf zurücksetzen</button></div><div id="autoEvents" class="box sub" style="white-space:pre-wrap;max-height:160px;overflow:auto">Noch kein Simulationslauf.</div></section><section class="grid" id="stats"><div class="stat"><span>Fahrten</span><b id="statTrips">0</b></div><div class="stat"><span>Bahnhöfe</span><b id="statStations">0</b></div><div class="stat"><span>Verbunden</span><b id="statConnected">0</b></div><div class="stat"><span>Gleiskonflikte</span><b id="statConflicts">0</b></div></section>
+<section class="panel"><div class="row between"><div><h2 id="formTitle">Neue Zugfahrt planen</h2><p class="sub" style="margin:3px 0 10px">Start- und Zielbahnhof, Ein- und Ausfahrgleis sowie Fahrzeiten.</p></div><span class="tag">Modellzeit · HH:MM</span></div>
+<form id="tripForm"><div class="formgrid">
+ <div class="field"><label>Zugnummer *</label><input id="number" maxlength="12" required placeholder="z. B. 99101"></div>
+ <div class="field"><label>Datum *</label><input type="date" id="date" required></div>
+ <div class="field"><label>Zuggattung</label><select id="category"><option>RB</option><option>RE</option><option>ICE</option><option>IC</option><option>Güterzug</option><option>Rangierfahrt</option><option>Sonderzug</option><option>Sonstige</option></select></div>
+ <div class="field"><label>Von Bahnhof *</label><select id="from" required></select></div>
+ <div class="field"><label>Abfahrtsgleis *</label><input id="fromTrack" list="fromTracks" required placeholder="z. B. 2"><datalist id="fromTracks"></datalist></div>
+ <div class="field"><label>Abfahrt *</label><input id="departure" type="time" required></div>
+ <div class="field"><label>Nach Bahnhof *</label><select id="to" required></select></div>
+ <div class="field"><label>Ankunftsgleis *</label><input id="toTrack" list="toTracks" required placeholder="z. B. 1"><datalist id="toTracks"></datalist></div>
+ <div class="field"><label>Ankunft *</label><input id="arrival" type="time" required></div>
+ <div class="field span2"><label>Gespeicherter Zug / Garnitur (optional)</label><input id="consist" list="consists" placeholder="z. B. BR 143 + 3 Wagen"><datalist id="consists"></datalist></div>
+ <div class="field"><label>Aufenthalt / Bemerkung</label><input id="note" maxlength="150" placeholder="z. B. Anschluss abwarten"></div>
+ </div><div class="row" style="margin-top:15px"><button class="primary" type="submit" id="submit">Zugfahrt speichern</button><button type="button" class="secondary" id="clear">Neue Eingabe</button></div></form><div id="formError" style="margin-top:10px"></div></section>
+<section class="panel"><div class="row between"><div><h2>Fahrplanübersicht</h2><p class="sub" style="margin:0 0 10px">Alle gespeicherten Fahrten. Wähle einen Bahnhof oder ein Datum zum Filtern.</p></div><div class="row"><input class="field search compact" id="search" placeholder="Zugnummer suchen"><select class="compact" id="filterStation" aria-label="Bahnhof"><option value="">Alle Bahnhöfe</option></select><input class="compact" id="filterDate" type="date" aria-label="Datum"><button class="compact secondary" id="resetFilters">Alle</button></div></div><div id="warnings"></div><div class="tablewrap"><table><thead><tr><th>Zug</th><th>Datum</th><th>Abfahrt</th><th>Von / Gleis</th><th>Ankunft</th><th>Nach / Gleis</th><th>Garnitur</th><th>Aktionen</th></tr></thead><tbody id="trips"></tbody></table></div></section>
+<section class="panel"><h2>So arbeiten Fahrplan und Stellwerke zusammen</h2><p class="sub">① Hier den Bahnhof hinzufügen → ② über „Öffnen“ das eigene Stellwerk bearbeiten → ③ „Bahnhof fertigstellen“ drücken, um nur noch das Gleisbild zu sehen → ④ Fahrten speichern und per „Senden“ Aufträge übermitteln. Vorhandene Gleisgruppen werden bei Verbindung als Vorschläge übernommen. Die Fahrstraßen- und Signalbedienung bleibt im Stellwerk.</p></section>
+</div></main><footer>Lokaler Fahrplan mit Browser-Speicherung · Import/Export empfohlen · Keine echte Z21-Steuerung oder Fahrwegsicherung</footer><div id="notify" role="status"></div><script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),STORE='h0.fahrplan.v1',CHANNEL='h0-fahrplan-v1';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normalize=s=>String(s||'').trim().toLocaleLowerCase('de-DE');
+const uid=()=>('id'+Date.now().toString(36)+Math.random().toString(36).slice(2,9));
+let db={stations:[{id:'NEUSTADT',name:'NEUSTADT'}],trips:[]},online=new Map(),editing=null;
+try{let v=JSON.parse(localStorage.getItem(STORE));if(v&&Array.isArray(v.stations)&&Array.isArray(v.trips))db=v}catch(e){}
+const STATION_BACKUP_KEY='h0.station.directory.recovery.v1';
+function save(){
+ try{
+  // Der Fahrplan kann laenger offen sein als die Startseite. Vor jedem
+  // Speichern neue Bahnhöfe aus anderen Tabs (und deren Sicherung) uebernehmen.
+  let current={stations:[],trips:[],deletedStations:[]},backup={stations:[],trips:[],deletedStations:[]};
+  try{const x=JSON.parse(localStorage.getItem(STORE));if(Array.isArray(x?.stations))current=x}catch(e){}
+  try{const x=JSON.parse(localStorage.getItem(STATION_BACKUP_KEY));if(Array.isArray(x?.stations))backup=x}catch(e){}
+  const deleted=new Map();
+  for(const src of [db,current,backup]){
+   for(const t of Array.isArray(src.deletedStations)?src.deletedStations:[]){
+    const id=typeof t==='string'?t:String(t?.id||'');
+    if(!id)continue;
+    const k=normalize(id),at=typeof t==='string'?0:Number(t?.at)||0;
+    deleted.set(k,Math.max(deleted.get(k)||0,at));
+   }
+  }
+  const merged=new Map();
+  for(const src of [current,backup,db]){
+   for(const s of Array.isArray(src.stations)?src.stations:[]){
+    if(!s?.id)continue;
+    const k=normalize(s.id),removed=deleted.get(k);
+    if(removed!==undefined&&Number(s.createdAt||0)<=removed)continue;
+    const prev=merged.get(k);
+    if(!prev||Number(s.updatedAt||0)>Number(prev.updatedAt||0))merged.set(k,s);
+   }
+  }
+  // Projektdateien sind massgebend, wenn ein Bahnhof aus der Liste fehlt.
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i);
+   if(!k?.startsWith('h0.betriebsfeld.wssb.station.'))continue;
+   const id=k.slice('h0.betriebsfeld.wssb.station.'.length);
+   if(!id||merged.has(normalize(id))||deleted.has(normalize(id)))continue;
+   let p;try{p=JSON.parse(localStorage.getItem(k))}catch(e){continue}
+   if(p?.format==='h0-betriebsfeld-layout'&&Array.isArray(p.tiles)&&Number.isInteger(p.cols)&&Number.isInteger(p.rows)&&p.tiles.length===p.cols*p.rows)
+    merged.set(normalize(id),{id,name:String(p.name||id),recovered:true});
+  }
+  db.stations=[...merged.values()];
+  db.deletedStations=[...deleted].map(([id,at])=>({id,at}));
+  localStorage.setItem(STATION_BACKUP_KEY,JSON.stringify(db));
+  localStorage.setItem(STORE,JSON.stringify(db));
+ }catch(e){notify('Speicher voll – bitte JSON exportieren')}
+}
+function notify(msg){let el=$('notify');el.textContent=msg;el.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.classList.remove('show'),3300)}
+const ch=typeof BroadcastChannel==='function'?new BroadcastChannel(CHANNEL):null;
+function discover(){if(!ch){$('bridgeMessage').textContent='Dieser Browser unterstützt keinen BroadcastChannel. Fahrplan-JSON bleibt nutzbar.';return}ch.postMessage({type:'discover'});renderStations()}
+if(ch)ch.onmessage=e=>{const d=e.data;if(!d||typeof d!=='object')return;
+ if(d.type==='station-status'&&d.stationId){online.set(normalize(d.stationId),{...d,seen:Date.now()});if(!db.stations.some(s=>normalize(s.id)===normalize(d.stationId))){db.stations.push({id:String(d.stationId).slice(0,60),name:String(d.stationName||d.stationId).slice(0,60)});save()}render();}
+ if(d.type==='order-ack'){notify('Fahrauftrag im Stellwerk '+String(d.stationId)+' angekommen');}
+};
+setInterval(()=>{let changed=false;for(const [id,o] of online)if(Date.now()-o.seen>11000){online.delete(id);changed=true}if(ch){ch.postMessage({type:'discover'})}if(changed)render();},5000);
+window.addEventListener('storage',e=>{
+ if(e.key!==STORE||!e.newValue)return;
+ try{
+  const fresh=JSON.parse(e.newValue);
+  if(!Array.isArray(fresh?.stations))return;
+  // Lokale, noch nicht uebertragene Fahrten behalten; Stationsliste aktualisieren.
+  const entries=new Map();
+  for(const s of [...fresh.stations,...db.stations])if(s?.id&&!entries.has(normalize(s.id)))entries.set(normalize(s.id),s);
+  db.stations=[...entries.values()];
+  db.deletedStations=fresh.deletedStations||db.deletedStations||[];
+  render();
+ }catch(e){}
+});
+function station(id){return db.stations.find(x=>x.id===id)}
+function stationName(id){return station(id)?.name||id}
+function connected(id){return online.get(normalize(id))}
+function stationOptions(){return db.stations.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}
+function renderStations(){
+ $('stationList').innerHTML=db.stations.map(s=>{const o=connected(s.id);return `<div class="station"><div class="name"><strong>${esc(s.name)}</strong><small>${o?'<span style="color:#83ecaf">● Verbunden</span> · '+o.groups.length+' Gleisgruppe(n)':'○ Offline'}</small></div><button data-open="${esc(s.id)}" title="Bahnhof bauen oder fertiges Stellwerk öffnen">Öffnen</button><button data-open-tab="${esc(s.id)}" title="Stellwerk in neuem Tab öffnen, damit die Fahrplanzentrale geöffnet bleibt">↗ Neuer Tab</button><button data-del-station="${esc(s.id)}" title="Bahnhof entfernen">×</button></div>`}).join('');
+ $('statStations').textContent=db.stations.length;$('statConnected').textContent=db.stations.filter(s=>connected(s.id)).length;
+ $('bridgeMessage').textContent=ch?'Live-Verbindung: '+db.stations.filter(s=>connected(s.id)).length+' von '+db.stations.length+' Stellwerken geöffnet.':'Verbindung vom Browser nicht unterstützt.';
+}
+function renderSelectors(){const sel=stationOptions();for(const id of ['from','to']){let el=$(id),v=el.value;el.innerHTML='<option value="">Bahnhof wählen</option>'+sel;if(db.stations.some(s=>s.id===v))el.value=v}
+ let f=$('filterStation'),v=f.value;f.innerHTML='<option value="">Alle Bahnhöfe</option>'+sel;f.value=db.stations.some(s=>s.id===v)?v:'';
+ updateTracks();}
+function updateTracks(){for(const [select,output] of [['from','fromTracks'],['to','toTracks']]){const id=$(select).value,o=connected(id);const names=[...new Set([...(o?.groups||[]).map(x=>x.name),...(o?.displays||[])])].filter(Boolean);$(output).innerHTML=names.map(s=>`<option value="${esc(s)}"></option>`).join('')}
+ const o=connected($('from').value);$('consists').innerHTML=(o?.consists||[]).map(c=>`<option value="${esc(c.name)}"></option>`).join('')}
+function conflictList(){let conflicts=new Set(),msgs=[];for(let i=0;i<db.trips.length;i++)for(let j=i+1;j<db.trips.length;j++){
+ const a=db.trips[i],b=db.trips[j];if(a.date!==b.date)continue;
+ // Simple track/time occupancy checks: arrival/departure events within 5 minutes on same track.
+ for(const p of [{id:a.from,track:a.fromTrack,time:a.departure,kind:'Abfahrt'},{id:a.to,track:a.toTrack,time:a.arrival,kind:'Ankunft'}])
+ for(const q of [{id:b.from,track:b.fromTrack,time:b.departure},{id:b.to,track:b.toTrack,time:b.arrival}]){
+  const mt=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
+  if(p.id===q.id&&normalize(p.track)===normalize(q.track)&&Math.abs(mt(p.time)-mt(q.time))<5){conflicts.add(a.id);conflicts.add(b.id);msgs.push(`${stationName(p.id)} · Gleis ${p.track}: ${a.number} / ${b.number} innerhalb von 5 Minuten`)}
+ }}return {ids:conflicts,msgs:[...new Set(msgs)]};}
+function renderTrips(){const search=normalize($('search').value),fs=$('filterStation').value,fd=$('filterDate').value,cl=conflictList();$('statConflicts').textContent=cl.msgs.length;
+ const items=db.trips.filter(t=>(!search||(t.number+' '+t.from+' '+t.to+' '+t.consist).toLocaleLowerCase('de-DE').includes(search))&&(!fs||t.from===fs||t.to===fs)&&(!fd||t.date===fd)).sort((a,b)=>a.date.localeCompare(b.date)||a.departure.localeCompare(b.departure));$('statTrips').textContent=db.trips.length;
+ $('warnings').innerHTML=cl.msgs.length?`<div class="alert" style="margin-bottom:12px"><b>Hinweis: ${cl.msgs.length} mögliche Gleis-/Zeitkonflikte</b><div class="helper">${cl.msgs.slice(0,4).map(esc).join(' · ')}</div></div>`:'';
+ $('trips').innerHTML=items.map(t=>`<tr><td><div class="number">${esc(t.number)}</div><small class="muted">${esc(t.category)}</small>${cl.ids.has(t.id)?'<div class="dim">⚠ Zeitkonflikt</div>':''}</td><td>${esc(t.date)}</td><td class="time">${esc(t.departure)}</td><td>${esc(stationName(t.from))}<br><span class="tag">Gl. ${esc(t.fromTrack)}</span></td><td class="time">${esc(t.arrival)}</td><td>${esc(stationName(t.to))}<br><span class="tag">Gl. ${esc(t.toTrack)}</span></td><td>${esc(t.consist||'—')}</td><td class="actions"><div class="row"><button data-send="${esc(t.id)}" title="Fahrauftrag senden">Senden</button><button data-edit="${esc(t.id)}">✎</button><button data-del="${esc(t.id)}" class="danger">×</button></div></td></tr>`).join('')||'<tr><td colspan="8" class="empty">Noch keine Zugfahrten. Lege oben deinen ersten Fahrplan an.</td></tr>';
+}
+function render(){renderStations();renderSelectors();renderTrips()}
+function resetForm(){editing=null;$('tripForm').reset();$('date').value=new Date().toLocaleDateString('sv-SE');$('formTitle').textContent='Neue Zugfahrt planen';$('submit').textContent='Zugfahrt speichern';$('formError').innerHTML='';renderSelectors()}
+$('tripForm').onsubmit=e=>{e.preventDefault();const fields=['number','date','category','from','fromTrack','departure','to','toTrack','arrival','consist','note'];let t={};for(let x of fields)t[x]=$(x).value.trim();
+ if(!t.from||!t.to||t.from===t.to){$('formError').innerHTML='<div class="alert">Bitte zwei unterschiedliche Bahnhöfe wählen.</div>';return}
+ if(t.arrival<t.departure){$('formError').innerHTML='<div class="alert">Die Ankunft muss am selben Tag nach der Abfahrt liegen. Nachtfahrten werden in einer späteren Version ergänzt.</div>';return}
+ if(!t.number||!t.fromTrack||!t.toTrack){$('formError').innerHTML='<div class="alert">Zugnummer und beide Gleise sind erforderlich.</div>';return}
+ if(editing){db.trips=db.trips.map(x=>x.id===editing?{...t,id:editing}:x)}else db.trips.push({...t,id:uid()});save();resetForm();render();notify('Zugfahrt gespeichert')};
+$('clear').onclick=resetForm;
+$('trips').onclick=e=>{let b=e.target.closest('button');if(!b)return;let id=b.dataset.edit||b.dataset.del||b.dataset.send,t=db.trips.find(x=>x.id===id);if(!t)return;
+ if(b.dataset.edit){editing=t.id;for(let [k,v] of Object.entries(t))if($(k))$(k).value=v;$('formTitle').textContent='Zugfahrt bearbeiten · '+t.number;$('submit').textContent='Änderungen speichern';renderSelectors();scrollTo({top:0,behavior:'smooth'});return}
+ if(b.dataset.del){if(confirm('Zugfahrt '+t.number+' löschen?')){db.trips=db.trips.filter(x=>x.id!==id);save();render();notify('Zugfahrt gelöscht')}return}
+ if(b.dataset.send){if(!ch){notify('Keine Live-Verbindung verfügbar.');return}const target=connected(t.from);if(!target){notify('Start-Stellwerk '+stationName(t.from)+' ist nicht geöffnet.');return}
+ ch.postMessage({type:'dispatch-order',stationId:t.from,orderId:uid(),order:{number:t.number,from:stationName(t.from),to:stationName(t.to),track:t.fromTrack,time:t.departure}});notify('Fahrauftrag an '+stationName(t.from)+' gesendet')}};
+$('addStation').onclick=()=>{let name=$('stationName').value.trim().slice(0,60);if(!name)return notify('Bitte Bahnhofsnamen eintragen');if(db.stations.some(s=>normalize(s.name)===normalize(name)))return notify('Bahnhof existiert bereits');db.stations.push({id:name,name,createdAt:Date.now(),updatedAt:Date.now()});$('stationName').value='';save();render();notify('Bahnhof angelegt')};
+$('stationName').onkeydown=e=>{if(e.key==='Enter'){$('addStation').click()}};
+$('stationList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open){window.open('stellwerk.html?station='+encodeURIComponent(b.dataset.open),'_blank');return}
+ if(b.dataset.openTab){window.open('stellwerk.html?station='+encodeURIComponent(b.dataset.openTab),'_blank');return}
+ if(b.dataset.delStation){const id=b.dataset.delStation;if(db.trips.some(t=>t.from===id||t.to===id))return notify('Bahnhof ist im Fahrplan verwendet. Zuerst Fahrten bearbeiten oder löschen.');if(!confirm('Bahnhof '+id+' entfernen?'))return;db.stations=db.stations.filter(x=>x.id!==id);db.deletedStations=[...(db.deletedStations||[]).filter(t=>normalize(t.id)!==normalize(id)),{id,at:Date.now()}];save();render()}};
+for(const id of ['from','to'])$(id).onchange=updateTracks;
+for(const id of ['search','filterStation','filterDate'])$(id).addEventListener('input',renderTrips);
+$('resetFilters').onclick=()=>{$('search').value='';$('filterStation').value='';$('filterDate').value='';renderTrips()};$('refresh').onclick=()=>{discover();notify('Stellwerke gesucht')};
+function dl(name,content,mime){let url=URL.createObjectURL(new Blob([content],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('export').onclick=()=>dl('H0_Fahrplan.json',JSON.stringify({format:'h0-fahrplan',version:1,...db},null,2),'application/json');
+$('csv').onclick=()=>{const columns=['date','number','category','from','fromTrack','departure','to','toTrack','arrival','consist','note'];const q=x=>'"'+String(x??'').replaceAll('"','""')+'"';dl('H0_Fahrplan.csv','\ufeff'+columns.join(';')+'\n'+db.trips.map(t=>columns.map(c=>q(t[c])).join(';')).join('\n'),'text/csv;charset=utf-8')};
+$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=='h0-fahrplan'||!Array.isArray(d.stations)||!Array.isArray(d.trips))throw Error('Unbekanntes Fahrplanformat');if(!confirm('Aktuellen Fahrplan durch importierten ersetzen?'))return;db={stations:d.stations.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string').slice(0,150),trips:d.trips.filter(x=>x&&typeof x.number==='string'&&typeof x.from==='string'&&typeof x.to==='string').slice(0,20000)};save();resetForm();render();notify('Fahrplan importiert')}catch(err){alert('Import fehlgeschlagen: '+err.message)}finally{e.target.value=''}};
+$('embeddedHome')?.addEventListener('click',e=>{e.preventDefault();location.href='index.html'});resetForm();render();discover();
+
+// Fahrplan-Automatik: Regelbasierter SIMULATIONS-DISPATCHER, kein ungesicherter Hardwarebetrieb.
+const automation={running:false,minute:720,tick:null,trips:new Map(),blocks:new Map(),lastShown:0};
+const dayMinutes=t=>Number((t||'00:00').slice(0,2))*60+Number((t||'00:00').slice(3,5));
+const fmtM=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function autoLog(s){const el=$('autoEvents');el.textContent=new Date().toLocaleTimeString('de-DE')+' · '+s+'\n'+el.textContent.slice(0,2500);}
+function automaticTripStatus(trip){if(!automation.trips.has(trip.id))automation.trips.set(trip.id,{state:'waiting',sentAt:0});return automation.trips.get(trip.id)}
+function occupiedLine(from,to){const a=[from,to].sort().join('|');return [...automation.blocks.values()].some(b=>b===a)}
+function sendAuto(trip,arrival=false){
+ if(!ch)return false;
+ ch.postMessage({type:'auto-start-trip',stationId:arrival?trip.to:trip.from,trip:{...trip},arrival});
+ return true;
+}
+function automTick(){
+ if(!automation.running)return;
+ automation.minute+=Number($('clockSpeed').value)||1;
+ if(automation.minute>=1440){autoLog('Tagesende: Automatik angehalten');stopAuto();return;}
+ $('modelClock').value=fmtM(automation.minute);
+ // Keine erfundenen Abfahrten: beide Stellwerke müssen online UND im Modus AUS sein.
+ for(const trip of [...db.trips].sort((a,b)=>a.departure.localeCompare(b.departure))){
+  const state=automaticTripStatus(trip);
+  if(state.state==='waiting'&&trip.date===$('autoDate').value&&dayMinutes(trip.departure)<=automation.minute){
+   const from=connected(trip.from),to=connected(trip.to);
+   if(!from||!to||from.controlOn!==false||to.controlOn!==false||!from.autoReady||occupiedLine(trip.from,trip.to))continue;
+   state.state='requested-out';state.sentAt=Date.now();sendAuto(trip,false);autoLog(trip.number+': Ausfahrt '+stationName(trip.from)+' angefordert');
+  }
+  if(state.state==='in-block' && automation.minute>=state.arrivalDue){
+   const dest=connected(trip.to);
+   if(!dest||dest.controlOn!==false||!dest.autoReady)continue;
+   state.state='requested-in';state.sentAt=Date.now();sendAuto(trip,true);
+   autoLog(trip.number+': Einfahrt '+stationName(trip.to)+' angefordert');
+  }
+  if(['requested-out','requested-in'].includes(state.state)&&Date.now()-state.sentAt>10000){
+   state.state=state.state==='requested-out'?'waiting':'in-block';
+   autoLog(trip.number+': keine Bestätigung, Auftrag erneut freigegeben');
+  }
+ }
+}
+function stopAuto(){automation.running=false;clearInterval(automation.tick);automation.tick=null;$('autoRunState').textContent='GESTOPPT';}
+$('autoStart').onclick=()=>{
+ if(automation.running)return;
+ if(!ch)return notify('Browser unterstützt keine Tab-Übertragung');
+ const time=$('modelClock').value;if(!/^\d{2}:\d{2}$/.test(time))return notify('Gültige Modellzeit eingeben');
+ if(!$('autoDate').value)return notify('Datum für den Fahrplanlauf auswählen');
+ automation.minute=dayMinutes(time);automation.running=true;$('autoRunState').textContent='LÄUFT';
+ autoLog('Start bei '+time+' · nur Simulation, keine Hardware');automation.tick=setInterval(automTick,1000);automTick();
+};
+$('autoStop').onclick=()=>{stopAuto();autoLog('Anforderung neuer Fahrten gestoppt (laufende virtuelle Züge fahren zu Ende).')};
+$('autoReset').onclick=()=>{stopAuto();automation.trips.clear();automation.blocks.clear();autoLog('Fahrplanlauf zurückgesetzt.')};
+function processAutoEvent(d){
+ if(!d||!d.tripId)return;
+ const trip=db.trips.find(t=>t.id===d.tripId);if(!trip)return;
+ const s=automaticTripStatus(trip);
+ if(d.type==='auto-accepted'){
+  s.state=d.arrival?'arriving':'departing';autoLog(trip.number+': '+(d.arrival?'Einfahrt':'Ausfahrt')+' gestartet');
+ }else if(d.type==='auto-rejected'){
+  s.state=d.arrival?'in-block':'waiting';autoLog(trip.number+': Stellwerk ablehnend – '+d.reason);
+ }else if(d.type==='auto-departed'&&s.state==='departing'){
+  // Erst NACH Ende der virtuellen Ausfahrt aus A wird der Streckenblock belegt.
+  s.state='in-block';s.arrivalDue=Math.max(automation.minute+1,dayMinutes(trip.arrival));
+  automation.blocks.set(trip.id,[trip.from,trip.to].sort().join('|'));
+  autoLog(trip.number+': '+stationName(trip.from)+' verlassen → Verbindungsblock BELEGT. '+stationName(trip.to)+' noch nicht angefahren.');
+ }else if(d.type==='auto-arrived'&&s.state==='arriving'){
+  s.state='done';automation.blocks.delete(trip.id);
+  autoLog(trip.number+': '+stationName(trip.to)+' auf Gleis '+trip.toTrack+' angekommen · Block wieder frei');
+ }
+}
+$('autoDate').value=new Date().toLocaleDateString('sv-SE');
+if(ch){const previousOnmessage=ch.onmessage;ch.onmessage=e=>{if(previousOnmessage)previousOnmessage(e);processAutoEvent(e.data);};}
+
+})();
+</script><script src="z21-global.js"></script></body></html>
