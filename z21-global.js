@@ -1,0 +1,1 @@
+/* Hardware is deliberately disabled in the standalone tablet preview. */
