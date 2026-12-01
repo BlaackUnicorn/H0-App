@@ -1,0 +1,274 @@
+<!doctype html><html lang="de"><head><script src="offline-projects.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>H0 Betriebszentrale · Startseite V0.9.22</title><style>
+:root{color-scheme:dark;--bg:#0c1818;--panel:#1a302b;--line:#365a50;--fg:#ecf8f1;--muted:#a9c3b8;--green:#7ce4b1;--blue:#8cc4f8}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--fg);background:radial-gradient(ellipse at 70% 0%,#1b4035 0%,transparent 52%),linear-gradient(160deg,#111d1b,#0c1516);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:26px 18px 55px}.top{display:flex;align-items:center;gap:12px;padding:0 0 26px;border-bottom:1px solid #345348}.logo{display:grid;place-items:center;background:#3b8065;border:1px solid #8fe4bc;width:51px;height:51px;border-radius:14px;font-size:19px;font-weight:950}.top b{font-size:16px}.top small{display:block;color:var(--muted);margin-top:3px}.hero{padding:45px 0 23px}.eyebrow{font-size:11px;letter-spacing:2.5px;color:var(--green);font-weight:850}.hero h1{font-size:clamp(30px,5.3vw,56px);letter-spacing:-1.4px;line-height:1.06;margin:12px 0 14px;max-width:760px}.hero p{font-size:16px;max-width:690px;color:var(--muted);line-height:1.6;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:25px 0}.card{background:linear-gradient(155deg,#203d33,#162a28);border:1px solid var(--line);border-radius:18px;padding:23px;display:flex;flex-direction:column;gap:13px;box-shadow:0 13px 40px #0002}.card h2{margin:0;font-size:20px}.card p{color:var(--muted);margin:0;font-size:13px;line-height:1.6;min-height:43px}.card .symbol{font-size:28px}.card small{color:#9bcab5;font-size:11px}.card .bottom{display:flex;gap:9px;align-items:center;margin-top:auto;flex-wrap:wrap}
+button,.button{border:1px solid #638c7b;background:#2c5748;border-radius:9px;color:#f0fff7;font:inherit;font-weight:750;font-size:13px;padding:11px 15px;text-decoration:none;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:7px}button:hover,.button:hover{background:#366e57}.button.primary{color:#0e241b;background:#93e7bb;border-color:#a0edc7}.button.primary:hover{background:#b9f7d5}.button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #78e3b0;outline-offset:2px}.button.disabled{opacity:.45;pointer-events:none;cursor:default}.button.secondary{background:#233e39;border-color:#496b60}
+select,input{border:1px solid #577a6d;background:#0e2420;color:var(--fg);border-radius:9px;padding:11px 12px;font:inherit;min-width:0;width:100%}label{font-size:12px;font-weight:750;color:#c6dfd3;display:block;margin-bottom:6px}.panel{margin-top:19px;border:1px solid #365d52;background:#142925;border-radius:17px;padding:20px}.panel h2{font-size:18px;margin:0 0 8px}.panel p,.hint{font-size:12px;color:var(--muted);line-height:1.6}.stationRow{display:grid;grid-template-columns:minmax(200px,1fr) auto auto;gap:10px;align-items:end}.manageRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.dangerBtn{background:#66383b;border-color:#a76a6c}.dangerBtn:hover{background:#804449}.newRow{display:flex;gap:8px;max-width:490px}.newRow input{flex:1}#message{min-height:20px;font-size:12px;color:#b5efcc;margin-top:12px}.tag{display:inline-block;border:1px solid #506d64;border-radius:100px;padding:5px 9px;font-size:11px;color:#c4e1d2}.help{border-left:3px solid #7cd8aa;padding:8px 14px;color:#c1d8ce;font-size:13px;line-height:1.6;margin-top:22px}footer{border-top:1px solid #335449;margin-top:34px;padding-top:17px;font-size:12px;color:#94b1a7}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.hero{padding-top:30px}.stationRow{grid-template-columns:1fr 1fr}.stationRow>div{grid-column:1/-1}.stationRow .button{width:100%}.wrap{padding:16px 13px 35px}.card{padding:19px}.newRow{flex-direction:column}}
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#173a30"></head><body><div class="wrap"><header class="top"><div class="logo">H0</div><div><b>BETRIEBSZENTRALE</b><small>Fahrplan · WSSB · Stellwerke · Automatik</small></div><span class="tag" style="margin-left:auto">V0.9.22</span></header>
+<section class="hero"><div class="eyebrow">DEINE MODELLBAHN. EINE ZENTRALE.</div><h1>Wo möchtest du heute arbeiten?</h1><p>Erstelle Fahrpläne, baue deine WSSB-Gleisbildstellwerke oder öffne fertiggestellte Bahnhöfe direkt für den Betrieb. Alle Bereiche gehören zu einem gemeinsamen Projekt.</p></section>
+<main><div class="grid">
+<article class="card"><div class="symbol">🗺️</div><h2>Steuerzentrale · Gesamtübersicht</h2><p>Alle Stellwerke automatisch als vereinfachter Gleisplan. Live-Züge, Signalstellungen, Fahrstraßen, Meldungen und Zs-Plomben zentral im Blick.</p><div class="bottom"><a class="button primary" href="steuerzentrale.html" target="_blank" rel="noopener">Steuerzentrale öffnen →</a></div><small>Reine Betriebsüberwachung; nur Plombe und Schutzkappe lassen sich zurücksetzen.</small></article>
+<article class="card"><div class="symbol">🗓️</div><h2>Fahrplan & Automatik</h2><p>Bahnhöfe, Zugnummern, Start- und Zielgleise, Ankunfts- und Abfahrtszeiten verwalten.</p><div class="bottom"><a class="button primary" href="fahrplan.html" target="_blank" rel="noopener" id="fahrplanGo">Fahrplan öffnen →</a></div><small>Funktioniert auch ohne ein geöffnetes Stellwerk.</small></article>
+<article class="card"><div class="symbol">🚦</div><h2>WSSB-Editor</h2><p>Gleisbilder bauen, Signale setzen, Abschnitte gruppieren und Rückmelder konfigurieren.</p><div class="bottom"><a class="button primary" id="editorGo" href="#" target="_blank">WSSB-Editor öffnen →</a></div><small>Der Bahnhof wird über die Auswahl unten festgelegt.</small></article>
+<article class="card"><div class="symbol">🚂</div><h2>Fahrzeugpark & Zugzusammenstellung</h2><p>Eigene Lokomotiven und Wagen verwalten, Zugverbände per Klick bilden und fehlende Modelle auf der Kaufliste sammeln.</p><div class="bottom"><a class="button primary" href="fahrzeugpark.html" target="_blank" rel="noopener">Fahrzeugpark öffnen →</a></div><small>Mit deinen Fahrzeugen aus der bestehenden Lok- und Wagenliste.</small></article>
+
+<article class="card"><div class="symbol">🎚️</div><h2>Loksteuerung</h2><p>Eine echte Lok mit 128 Fahrstufen, Vorwärts/Rückwärts, STOPP und F0-Licht direkt über die z21 steuern.</p><div class="bottom"><a class="button primary" href="loksteuerung.html" target="_blank" rel="noopener">Lokregler öffnen →</a></div><small>Lokadresse wählen und Fahrbefehle bewusst freigeben.</small></article>
+<article class="card"><div class="symbol">💻</div><h2>ESTW-Editor</h2><p>Elektronisches Stellwerk mit eigener Bedienoberfläche. Dieser Editor wird später entwickelt.</p><div class="bottom"><span class="button disabled" aria-disabled="true">Noch nicht verfügbar</span></div><small>Platzhalter – keine funktionslose Weiterleitung.</small></article>
+<article class="card"><div class="symbol">🚉</div><h2>Stellwerke bedienen</h2><p>Wähle einen Bahnhof und öffne sein Gleisbild. Fertiggestellte Bahnhöfe starten ohne Bauoberfläche.</p><div class="bottom"><a class="button primary" id="stationGo" href="stellwerk.html" target="_blank">Stellwerk öffnen →</a></div><small>Die Stellwerksliste befindet sich direkt unter den Kacheln.</small></article>
+</div>
+<section class="panel" id="stations"><div id="cloudSyncStatus" role="status" style="margin-bottom:12px;color:#a9c3b8;font-size:12px">☁ Cloud-Synchronisierung wird geprüft …</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px"><button type="button" class="button secondary" id="pairPc">🔗 PC-Brücke koppeln</button><span id="pairInfo" role="status" style="font-size:12px;color:#a9c3b8">Einmal mit Internet koppeln, danach Bahnhofsdaten über PC im z21-WLAN abrufen.</span></div><h2>Bahnhof wählen</h2><p>Der ausgewählte Bahnhof gilt sowohl für den WSSB-Editor als auch für „Stellwerk öffnen“.</p><div class="stationRow"><div><label for="stationSelect">Deine Bahnhöfe</label><select id="stationSelect" aria-label="Bahnhof wählen"></select></div><a id="editorShort" class="button secondary" href="stellwerk.html" target="_blank">✎ Bearbeiten</a><a id="stationShort" class="button secondary" href="stellwerk.html" target="_blank">▶ Bedienen</a></div><div class="hint" id="stationInfo" style="margin-top:9px"></div><div class="manageRow"><button type="button" id="renameStation" class="button secondary">✎ Stellwerk umbenennen</button><button type="button" id="deleteStation" class="button dangerBtn">⌫ Stellwerk löschen</button></div><p class="hint">Beim Umbenennen bleiben Gleisbild, Fahrplan und Projekt erhalten. Das Löschen entfernt das ausgewählte Stellwerksprojekt und zugehörige Fahrplaneinträge dauerhaft aus diesem Browser.</p></section>
+<section class="panel"><h2>Weiteren Bahnhof anlegen</h2><p>Neue Bahnhöfe bekommen ein eigenes, leeres Gleisbild. Die bisherigen Stellwerksprojekte bleiben unverändert.</p><form class="newRow" id="addForm"><input id="newStation" maxlength="60" autocomplete="off" placeholder="z. B. Leipzig Hbf" aria-label="Neuer Bahnhofsname" required><button type="submit">+ Bahnhof anlegen</button></form><div id="message" role="status" aria-live="polite"></div></section>
+<div class="help"><b>Wichtig:</b> Wähle oben einen Bahnhof aus und öffne ihn über „Stellwerk öffnen“. Die Startseite ist jederzeit über <b>Offline-App</b> erreichbar. Für die Blockkommunikation müssen beide Stellwerke im selben Browserprofil geöffnet sein. Jede Stellwerksseite benötigt eine eigene Bahnhofsauswahl.</div>
+</main><footer>H0 Betriebszentrale · Lokale Projektverwaltung · Sichere fertige Gleisbilder und Fahrpläne zusätzlich als JSON.</footer></div>
+<script>
+(()=>{'use strict';
+const KEY='h0.fahrplan.v1';
+const $=id=>document.getElementById(id);
+$('pairPc').onclick=async()=>{
+ const status=$('pairInfo');$('pairPc').disabled=true;status.textContent='Erzeuge sicheren Kopplungscode …';
+ try{
+  const res=await fetch('/api/bridge/pair',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});
+  const data=await res.json();
+  if(!res.ok||!data.code)throw Error(data.error||'Server nicht erreichbar');
+  status.textContent='Code (10 Minuten gültig): '+data.code+' · Im schwarzen PC-Fenster eingeben.';
+  const tmp=document.createElement('input');tmp.value=data.code;tmp.readOnly=true;tmp.style.cssText='max-width:290px;font:700 15px monospace;letter-spacing:1px';tmp.title='Einmaligen Code kopieren';tmp.onclick=()=>{tmp.select();navigator.clipboard?.writeText(tmp.value).catch(()=>{})};status.append(document.createElement('br'),tmp);
+ }catch(e){status.textContent='Kopplung fehlgeschlagen: '+e.message+' (bitte online anmelden)'}
+ finally{$('pairPc').disabled=false}
+};
+
+if(location.protocol==='http:'&&location.port==='8765'){
+ const pair=$('pairPc');if(pair)pair.style.display='none';
+ const info=$('pairInfo');if(info)info.textContent='PC-Verbindung wird geprüft …';
+ (async()=>{
+  try{
+   const res=await fetch('/api/bridge/status',{cache:'no-store'});
+   const data=await res.json();
+   if(!res.ok||!data.ok)throw Error('PC-Status nicht erreichbar');
+   if(info)info.textContent=data.paired
+    ?('PC bereit · '+data.stations+' Gleisbild(er) synchronisiert · '+(data.dirty?'Änderungen werden übertragen · ':'')+(data.conflicts?'Konflikt-Sicherung vorhanden':''))
+    :'PC noch nicht mit Cloud verbunden · vorhandene Online-Gleispläne sind hier noch nicht verfügbar';
+   if(data.paired&&data.stations===0&&info)info.textContent+=' · Prüfe auf der Online-Seite, ob die Bahnhöfe als cloudgespeichert angezeigt werden.';
+  }catch(e){if(info)info.textContent='PC-Synchronisierung nicht erreichbar: '+e.message}
+ })();
+}
+const normalize=s=>String(s||'').trim().toLocaleLowerCase('de-DE');
+const DIRECTORY_RECOVERY_KEY='h0.station.directory.recovery.v1';
+const STATION_PROJECT_PREFIX='h0.betriebsfeld.wssb.station.';
+function storedDirectory(key){
+ try{const d=JSON.parse(localStorage.getItem(key));if(d&&Array.isArray(d.stations)&&Array.isArray(d.trips))return d}catch(e){}
+ return {stations:[],trips:[],deletedStations:[]};
+}
+// Ein vorhandener Gleisplan darf nicht verschwinden, nur weil der
+// gesonderte Eintrag aus einer alten Bahnhofsliste fehlt.
+function localProjectsDirectory(){
+ const result=[];
+ try{
+  for(let n=0;n<localStorage.length;n++){
+   const k=localStorage.key(n);if(!k?.startsWith(STATION_PROJECT_PREFIX))continue;
+   const id=k.slice(STATION_PROJECT_PREFIX.length);if(!id)continue;
+   let p;try{p=JSON.parse(localStorage.getItem(k))}catch(e){continue}
+   if(p?.format!=='h0-betriebsfeld-layout'||!Array.isArray(p.tiles)||!Number.isInteger(p.cols)||!Number.isInteger(p.rows)||p.tiles.length!==p.cols*p.rows)continue;
+   result.push({id,name:String(p.name||id).slice(0,60)||id,recovered:true});
+  }
+ }catch(e){}
+ return {stations:result,trips:[],deletedStations:[]};
+}
+function mergeDirectory(...sources){
+ const tombstones=new Map(),entries=new Map(),trips=new Map();
+ for(const d of sources){
+  for(const t of Array.isArray(d?.deletedStations)?d.deletedStations:[]){
+   const id=typeof t==='string'?t:String(t?.id||'');
+   const when=typeof t==='string'?0:Number(t?.at)||0;
+   if(!id)continue;const key=normalize(id);
+   tombstones.set(key,Math.max(when,tombstones.get(key)||0));
+  }
+ }
+ for(const d of sources){
+  for(const station of Array.isArray(d?.stations)?d.stations:[]){
+   if(!station?.id)continue;
+   const s={...station,id:String(station.id).slice(0,60),name:String(station.name||station.id).slice(0,60)};
+   const id=normalize(s.id),removed=tombstones.get(id);
+   if(removed!==undefined&&Number(s.createdAt||0)<=removed)continue;
+   const previous=entries.get(id);
+   if(!previous||Number(s.updatedAt||0)>Number(previous.updatedAt||0))entries.set(id,s);
+  }
+  for(const trip of Array.isArray(d?.trips)?d.trips:[]){
+   if(!trip||typeof trip!=='object')continue;
+   const id=trip.id?String(trip.id):JSON.stringify(trip);
+   if(!trips.has(id))trips.set(id,trip);
+  }
+ }
+ return {
+  stations:[...entries.values()],
+  trips:[...trips.values()],
+  deletedStations:[...tombstones].map(([id,at])=>({id,at}))
+ };
+}
+function read(){
+ return mergeDirectory(storedDirectory(KEY),storedDirectory(DIRECTORY_RECOVERY_KEY),localProjectsDirectory());
+}
+function saveDirectoryLocal(data){
+ // Zwei unabhaengige Sicherungen vorhalten. Niemals lokale Bahnhofsdaten
+ // mit einem ungeprueften Cloud-Snapshot ersetzen.
+ const dataString=JSON.stringify(data);
+ localStorage.setItem(DIRECTORY_RECOVERY_KEY,dataString);
+ localStorage.setItem(KEY,dataString);
+}
+function write(data){
+ try{
+  saveDirectoryLocal(mergeDirectory(data));
+  scheduleCloudDirectorySave();return true;
+ }catch(e){$('message').textContent='Speichern fehlgeschlagen. Bitte Speicherplatz und Browser-Einstellungen prüfen.';return false}
+}
+let cloudDirectoryRevision=null,cloudDirectoryReady=false,cloudDirectoryBusy=false,cloudDirectoryTimer=null,cloudDirectoryDirty=false;
+function cloudStatus(text){$('cloudSyncStatus').textContent='☁ '+text}
+async function cloudDirectoryRequest(method='GET',data=null,baseRevision=null){
+ const options={method,credentials:'same-origin',cache:'no-store',headers:{}};
+ if(method!=='GET'){options.headers['Content-Type']='application/json';options.body=JSON.stringify({data,baseRevision});}
+ const response=await fetch('/api/cloud/data?kind=directory',options);
+ const json=await response.json().catch(()=>({error:'Ungültige Serverantwort'}));
+ if(!response.ok){const e=new Error(json.error||'HTTP '+response.status);e.status=response.status;e.server=json;throw e}
+ return json;
+}
+function scheduleCloudDirectorySave(){
+ cloudDirectoryDirty=true;
+ if(!cloudDirectoryReady)return;
+ clearTimeout(cloudDirectoryTimer);
+ cloudDirectoryTimer=setTimeout(flushCloudDirectory,650);
+}
+async function flushCloudDirectory(){
+ if(!cloudDirectoryReady||cloudDirectoryBusy||!cloudDirectoryDirty)return;
+ cloudDirectoryBusy=true;
+ const snapshot=read(),serialized=JSON.stringify(snapshot);
+ try{
+  const response=await cloudDirectoryRequest('PUT',snapshot,cloudDirectoryRevision);
+  cloudDirectoryRevision=response.revision;
+  cloudDirectoryDirty=JSON.stringify(read())!==serialized;
+  cloudStatus(cloudDirectoryDirty?'Änderungen werden weiter synchronisiert …':'Bahnhöfe cloudgespeichert ✓');
+ }catch(e){
+  if(e.status===409){
+   // CAS-Konflikt: lokale und Cloud-Eintraege ohne Ueberschreiben vereinigen.
+   try{
+    const latest=await cloudDirectoryRequest();
+    cloudDirectoryRevision=latest.revision;
+    const merged=mergeDirectory(read(),latest.exists?latest.data:null);
+    saveDirectoryLocal(merged);
+    cloudDirectoryDirty=true;
+    render();
+    cloudStatus('Bahnhofsliste aus zwei Geräten zusammengeführt · Synchronisierung läuft …');
+   }catch(err){
+    cloudDirectoryReady=false;
+    cloudStatus('Cloud-Konflikt – lokale Gleispläne bleiben gespeichert: '+err.message);
+   }
+  }else cloudStatus('Cloud derzeit nicht synchronisiert · lokale Daten bleiben erhalten: '+e.message);
+ }finally{
+  cloudDirectoryBusy=false;
+  if(cloudDirectoryDirty&&cloudDirectoryReady)scheduleCloudDirectorySave();
+ }
+}
+async function initCloudDirectory(){
+ try{
+  const remote=await cloudDirectoryRequest();
+  cloudDirectoryRevision=remote.revision;
+  const local=read();
+  const combined=mergeDirectory(local,remote.exists?remote.data:null);
+  // Weder lokale Bahnhöfe noch Cloud-Bahnhöfe verwerfen.
+  saveDirectoryLocal(combined);
+  cloudDirectoryDirty=cloudDirectoryDirty||(!remote.exists&&!!(combined.stations.length||combined.trips.length))
+   ||(remote.exists&&JSON.stringify(mergeDirectory(remote.data))!==JSON.stringify(combined));
+  cloudDirectoryReady=true;render();
+  const restored=combined.stations.filter(s=>!((remote.data?.stations||[]).some(r=>normalize(r.id)===normalize(s.id))));
+  cloudStatus(restored.length?restored.length+' lokale(s) Stellwerk(e) wieder in die Bahnhofsliste übernommen ✓':
+   remote.exists?'Cloud- und lokale Bahnhofsliste abgeglichen ✓':'Cloud bereit');
+  if(cloudDirectoryDirty)scheduleCloudDirectorySave();
+ }catch(e){
+  try{saveDirectoryLocal(read());render()}catch(_){}
+  cloudStatus('Nur lokal: '+e.message+' · Bahnhöfe bleiben im Browser erhalten');
+ }
+}
+
+// Existing plans may predate cloud sync. Export each missing plan only once;
+// never overwrite another device's existing cloud plan automatically.
+async function seedMissingStationCloud(){
+ if(!cloudDirectoryReady)return;
+ let copied=0,unavailable=0;
+ for(const station of read().stations){
+  if(!station?.id)continue;
+  const key='h0.betriebsfeld.wssb.station.'+String(station.id).toLocaleLowerCase('de-DE');
+  let project;try{project=JSON.parse(localStorage.getItem(key))}catch(e){continue}
+  if(!project||project.format!=='h0-betriebsfeld-layout'||project.schemaVersion!==1||!Array.isArray(project.tiles))continue;
+  const endpoint='/api/cloud/data?kind=station&id='+encodeURIComponent(station.id);
+  try{
+   const get=await fetch(endpoint,{credentials:'same-origin',cache:'no-store'});
+   if(!get.ok)throw Error('Cloud antwortet mit '+get.status);
+   const remote=await get.json();
+   if(remote.exists)continue; // Never replace an existing cloud revision.
+   const put=await fetch(endpoint,{method:'PUT',credentials:'same-origin',cache:'no-store',
+     headers:{'Content-Type':'application/json'},body:JSON.stringify({data:project,baseRevision:null})});
+   if(put.ok)copied++;
+   else unavailable++;
+  }catch(e){unavailable++}
+ }
+ if(copied)cloudStatus(copied+' vorhandene Gleisbild(er) zusätzlich in Cloud übernommen ✓');
+ else if(unavailable)cloudStatus('Einige lokale Gleisbilder noch nicht cloudgespeichert – JSON-Backup empfohlen.');
+}
+let db=read();let chosen='';
+function stationKey(id){return 'h0.betriebsfeld.wssb.station.'+String(id).toLocaleLowerCase('de-DE')}
+function finished(id){try{const p=JSON.parse(localStorage.getItem(stationKey(id)));return !!p?.metadata?.finished}catch(e){return false}}
+function render(){db=read();const sel=$('stationSelect');const previous=chosen||sel.value;sel.replaceChildren();for(const s of db.stations){const opt=document.createElement('option');opt.value=s.id;opt.textContent=s.name;sel.append(opt)}if(db.stations.some(s=>s.id===previous))sel.value=previous;chosen=sel.value;
+ $('stationInfo').textContent=chosen?(finished(chosen)?'✓ Bahnhof fertiggestellt – wird als Bedien-Stellwerk geöffnet.':'○ Bahnhof im Bau oder noch nicht fertiggestellt – im Stellwerk kannst du bauen und testen.'):'Noch keine Bahnhöfe angelegt.';
+ const has=!!chosen;for(const id of ['editorGo','stationGo','editorShort','stationShort']){const a=$(id);a.href=has?'stellwerk.html?station='+encodeURIComponent(chosen):'#';a.classList.toggle('disabled',!has);a.setAttribute('aria-disabled',String(!has));}for(const id of ['renameStation','deleteStation'])$(id).disabled=!has;
+}
+function openStation(){if(!chosen){$('message').textContent='Bitte zuerst einen Bahnhof auswählen.';return}window.h0OpenTab('stellwerk',chosen)}
+function renameSelectedStation(){
+ db=read();const entry=db.stations.find(s=>s.id===chosen);if(!entry)return;
+ const raw=prompt('Neuer Name für das Stellwerk:',entry.name);if(raw===null)return;
+ const next=raw.trim().slice(0,60);if(!next){$('message').textContent='Der Name darf nicht leer sein.';return}
+ if(db.stations.some(s=>s.id!==entry.id&&normalize(s.name)===normalize(next))){$('message').textContent='Diesen Bahnhofsnamen gibt es bereits.';return}
+ const old=entry.name;if(next===old)return;
+ // Stable internal station ID: timetable references, tabs and project key remain valid.
+ entry.name=next;entry.updatedAt=Date.now();
+ const key=stationKey(entry.id);let oldData=null;
+ try{oldData=localStorage.getItem(key)}catch(e){}
+ try{
+  if(oldData){const project=JSON.parse(oldData);project.name=next;localStorage.setItem(key,JSON.stringify(project))}
+  if(!write(db)){if(oldData!==null)localStorage.setItem(key,oldData);return}
+ }catch(e){entry.name=old;try{if(oldData!==null)localStorage.setItem(key,oldData)}catch(_){}$('message').textContent='Umbenennen fehlgeschlagen: '+e.message;return}
+ render();$('message').textContent='Stellwerk „'+old+'“ heißt jetzt „'+next+'“. Bereits geöffnete Stellwerk-Tabs bitte schließen und neu öffnen.';
+}
+function deleteSelectedStation(){
+ db=read();const entry=db.stations.find(s=>s.id===chosen);if(!entry)return;
+ const related=db.trips.filter(t=>[t.fromStation,t.toStation,t.startStation,t.endStation,t.from,t.to].some(v=>v===entry.id));
+ const message='Stellwerk „'+entry.name+'“ wirklich löschen?\\n\\nDas gespeicherte Gleisbild und seine Fahrzeuge, Gruppen und Rückmelder werden gelöscht. '+(related.length?'Zusätzlich werden '+related.length+' zugehörige Fahrplaneinträge gelöscht. ':'')+'Diese Aktion kann nicht rückgängig gemacht werden. Sichere dein Projekt vorher als JSON.';
+ if(!confirm(message.replaceAll('\\n','\n')))return;
+ // Require the station name as a second confirmation to prevent accidental touch deletion.
+ const typed=prompt('Zum endgültigen Löschen bitte exakt den Bahnhofsnamen eingeben:', '');
+ if(typed===null||typed.trim()!==entry.name){$('message').textContent='Löschen abgebrochen.';return}
+ const next={...db,stations:db.stations.filter(s=>s.id!==entry.id),trips:db.trips.filter(t=>![t.fromStation,t.toStation,t.startStation,t.endStation,t.from,t.to].some(v=>v===entry.id)),
+ deletedStations:[...(db.deletedStations||[]).filter(t=>normalize(t.id)!==normalize(entry.id)),{id:entry.id,at:Date.now()}]};
+ if(!write(next))return;
+ try{localStorage.removeItem(stationKey(entry.id))}catch(e){$('message').textContent='Bahnhofsliste aktualisiert, aber Projektdatei konnte nicht entfernt werden.';return}
+ chosen=next.stations[0]?.id||'';render();$('message').textContent='Stellwerk „'+entry.name+'“ gelöscht. Falls ein Tab dieses Stellwerks noch geöffnet ist, schließe ihn bitte.';
+}
+$('renameStation').addEventListener('click',renameSelectedStation);
+$('deleteStation').addEventListener('click',deleteSelectedStation);
+$('stationSelect').addEventListener('change',()=>{chosen=$('stationSelect').value;render()});
+for(const id of ['editorGo','stationGo','editorShort','stationShort'])$(id).addEventListener('click',e=>{if(!chosen)e.preventDefault()});
+$('addForm').addEventListener('submit',e=>{e.preventDefault();db=read();const name=$('newStation').value.trim().slice(0,60);if(!name)return;if(db.stations.some(s=>normalize(s.name)===normalize(name))){$('message').textContent='Dieser Bahnhof existiert bereits.';return}let stationId=name;let suffix=2;while(db.stations.some(s=>normalize(s.id)===normalize(stationId)))stationId=name+'_'+suffix++;db.stations.push({id:stationId,name,createdAt:Date.now(),updatedAt:Date.now()});if(!write(db))return;chosen=stationId;$('newStation').value='';render();$('message').textContent='Bahnhof „'+name+'“ angelegt. Du kannst ihn jetzt im WSSB-Editor öffnen.'});
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key?.startsWith('h0.betriebsfeld.wssb.station.'))render()});
+window.addEventListener('pageshow',render);render();initCloudDirectory().then(seedMissingStationCloud);
+})();
+</script>
+<script>
+(()=>{'use strict';
+  function openTab(which,station){
+    const url=which==='fahrplan'?'fahrplan.html':'stellwerk.html?station='+encodeURIComponent(String(station||''));
+    const tab=window.open(url,'_blank');
+    if(!tab){const el=document.getElementById('message');if(el)el.textContent='Der Browser hat den neuen Tab blockiert. Bitte Pop-ups zulassen oder die Dateien direkt öffnen.';}
+  }
+  window.h0OpenTab=openTab;
+})();
+</script>
+<script src="z21-global.js"></script><a href="sync.html" style="position:fixed;bottom:12px;right:12px;background:#15392c;color:white;border:1px solid #96cbb4;border-radius:9px;padding:12px;z-index:99">Datenaustausch</a></body></html>
