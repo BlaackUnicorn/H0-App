@@ -2,6 +2,9 @@
 const status=document.getElementById('status');
 const conflicts=document.getElementById('conflicts');
 const prefix='h0.betriebsfeld.wssb.station.';
+const revisionKey='h0.exchange.serverRevisions.v1';
+function revisions(){try{return JSON.parse(localStorage.getItem(revisionKey)||'{}')||{}}catch{return {}}}
+function recordRevision(k,rev){const all=revisions();if(typeof rev==='string'&&rev)all[k]=rev;else delete all[k];localStorage.setItem(revisionKey,JSON.stringify(all));}
 const allowed=k=>k==='h0.fahrplan.v1'||k==='h0.fahrzeugpark.v1'||k.startsWith(prefix);
 function read(){
  const entries={};
@@ -26,7 +29,7 @@ function valid(k,v){
  return k.startsWith(prefix)&&v.format==='h0-betriebsfeld-layout'&&(v.schemaVersion===1||v.version===1)&&Number.isInteger(v.cols)&&Number.isInteger(v.rows)&&v.cols>=8&&v.cols<=120&&v.rows>=5&&v.rows<=60&&Array.isArray(v.tiles)&&v.tiles.length===v.cols*v.rows;
 }
 document.getElementById('export').onclick=async()=>{
- const entries=read();try{const docs=await storedDocs();for(const [key,d] of docs){const k=key==='directory:main'?'h0.fahrplan.v1':key==='fleet:main'?'h0.fahrzeugpark.v1':key.startsWith('station:')?prefix+key.slice(8):null;if(k&&!(k in entries)&&valid(k,d.data))entries[k]=d.data;}}catch(e){status.textContent='IndexedDB nicht lesbar; Export abgebrochen: '+e.message;return;}const url=URL.createObjectURL(new Blob([JSON.stringify({format:'h0-device-backup',version:1,entries},null,2)],{type:'application/json'}));
+ const entries=read();try{const docs=await storedDocs();for(const [key,d] of docs){const k=key==='directory:main'?'h0.fahrplan.v1':key==='fleet:main'?'h0.fahrzeugpark.v1':key.startsWith('station:')?prefix+key.slice(8):null;if(k&&!(k in entries)&&valid(k,d.data))entries[k]=d.data;}}catch(e){status.textContent='IndexedDB nicht lesbar; Export abgebrochen: '+e.message;return;}const url=URL.createObjectURL(new Blob([JSON.stringify({format:'h0-device-backup',version:1,entries,serverRevisions:Object.fromEntries(Object.entries(revisions()).filter(([k])=>Object.hasOwn(entries,k)))},null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='H0-Geraetesicherung.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
  status.textContent=Object.keys(entries).length+' lokale Dokumente exportiert.';
 };
@@ -44,10 +47,10 @@ document.getElementById('import').onclick=async()=>{
  if(differs){
  lines.push(k+': KONFLIKT – nicht überschrieben');
  const button=document.createElement('button');button.textContent='Ersetzen: '+k;
- button.onclick=async()=>{if(!confirm('Vorhandenes Dokument wirklich ersetzen? Bitte zuerst Sicherung herunterladen und alle anderen H0-Tabs schließen.'))return;try{await installDoc(k,v);button.disabled=true;status.textContent+='\n'+k+': ausdrücklich ersetzt';}catch(e){status.textContent+='\nFehler: '+e.message;}};
+ button.onclick=async()=>{if(!confirm('Vorhandenes Dokument wirklich ersetzen? Bitte zuerst Sicherung herunterladen und alle anderen H0-Tabs schließen.'))return;try{await installDoc(k,v);recordRevision(k,data.serverRevisions?.[k]);button.disabled=true;status.textContent+='\n'+k+': ausdrücklich ersetzt';}catch(e){status.textContent+='\nFehler: '+e.message;}};
  conflicts.append(button);continue;
  }
- await installDoc(k,v);lines.push(k+': importiert oder identisch');
+ await installDoc(k,v);if(data.serverRevisions?.[k])recordRevision(k,data.serverRevisions[k]);lines.push(k+': importiert oder identisch');
  }
  status.textContent=lines.join('\n');
  }catch(e){status.textContent='Import unterbrochen: '+e.message;}
