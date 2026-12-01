@@ -1,5 +1,6 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>H0 Datenaustausch</title><script src="offline-projects.js"></script><style>body{background:#101e1c;color:#ecf8f1;font:16px system-ui;margin:0}main{max-width:680px;margin:auto;padding:24px}section{border:1px solid #426459;background:#1a302b;padding:18px;border-radius:12px;margin:16px 0}button,a{display:inline-block;background:#284d40;color:white;border:1px solid #79a696;padding:12px;border-radius:8px;margin:4px;text-decoration:none}input{max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body><main><a href="index.html">Zurück</a><h1>Datenaustausch</h1><p>Lokale Sicherungen. Keine Cloud-Datenbank.</p><section><h2>Alle Projekte sichern</h2><button id="export">Sicherung herunterladen</button></section><section><h2>Sicherung einlesen</h2><input id="file" type="file" accept=".json,application/json"><button id="import">Fehlende Projekte importieren</button><p>Bestehende abweichende Daten bleiben unverändert. Konflikte werden angezeigt.</p></section><pre id="status"></pre></main><script>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>H0 Datenaustausch</title><script src="offline-projects.js"></script><style>body{background:#101e1c;color:#ecf8f1;font:16px system-ui;margin:0}main{max-width:680px;margin:auto;padding:24px}section{border:1px solid #426459;background:#1a302b;padding:18px;border-radius:12px;margin:16px 0}button,a{display:inline-block;background:#284d40;color:white;border:1px solid #79a696;padding:12px;border-radius:8px;margin:4px;text-decoration:none}input{max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body><main><a href="index.html">Zurück</a><h1>Datenaustausch</h1><p>Lokale Sicherungen. Keine Cloud-Datenbank.</p><section><h2>Alle Projekte sichern</h2><button id="export">Sicherung herunterladen</button></section><section><h2>Sicherung einlesen</h2><input id="file" type="file" accept=".json,application/json"><button id="import">Fehlende Projekte importieren</button><p>Bestehende abweichende Daten bleiben unverändert. Konflikte werden angezeigt. Vor dem Import alle anderen H0-Tabs schließen, damit keine alten Bearbeitungsstände zurückgeschrieben werden.</p><div id="conflicts"></div></section><pre id="status"></pre></main><script>
 const status=document.getElementById('status');
+const conflicts=document.getElementById('conflicts');
 const prefix='h0.betriebsfeld.wssb.station.';
 const allowed=k=>k==='h0.fahrplan.v1'||k==='h0.fahrzeugpark.v1'||k.startsWith(prefix);
 function read(){
@@ -7,14 +8,25 @@ function read(){
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(allowed(k)){try{entries[k]=JSON.parse(localStorage.getItem(k))}catch{}}}
  return entries;
 }
+function docKey(k){return k==='h0.fahrplan.v1'?'directory:main':k==='h0.fahrzeugpark.v1'?'fleet:main':'station:'+k.slice(prefix.length);}
+async function storedDocs(){
+ const db=await window.H0Offline.database;
+ return new Promise((resolve,reject)=>{const req=db.transaction('documents').objectStore('documents').getAll();req.onsuccess=()=>resolve(new Map(req.result.map(d=>[d.key,d])));req.onerror=()=>reject(req.error);});
+}
+async function installDoc(k,v){
+ const db=await window.H0Offline.database, old=localStorage.getItem(k);
+ localStorage.setItem(k,JSON.stringify(v));
+ try{await new Promise((resolve,reject)=>{const tx=db.transaction('documents','readwrite');tx.objectStore('documents').put({key:docKey(k),data:v,revision:crypto.randomUUID(),serverRevision:null,dirty:true});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
+ catch(e){if(old===null)localStorage.removeItem(k);else localStorage.setItem(k,old);throw e;}
+}
 function valid(k,v){
  if(!v||typeof v!=='object')return false;
  if(k==='h0.fahrplan.v1')return Array.isArray(v.stations)&&Array.isArray(v.trips);
  if(k==='h0.fahrzeugpark.v1')return ['inventory','catalog','draft','trains'].every(x=>Array.isArray(v[x]));
  return k.startsWith(prefix)&&v.format==='h0-betriebsfeld-layout'&&(v.schemaVersion===1||v.version===1)&&Number.isInteger(v.cols)&&Number.isInteger(v.rows)&&v.cols>=8&&v.cols<=120&&v.rows>=5&&v.rows<=60&&Array.isArray(v.tiles)&&v.tiles.length===v.cols*v.rows;
 }
-document.getElementById('export').onclick=()=>{
- const entries=read();const url=URL.createObjectURL(new Blob([JSON.stringify({format:'h0-device-backup',version:1,entries},null,2)],{type:'application/json'}));
+document.getElementById('export').onclick=async()=>{
+ const entries=read();try{const docs=await storedDocs();for(const [key,d] of docs){const k=key==='directory:main'?'h0.fahrplan.v1':key==='fleet:main'?'h0.fahrzeugpark.v1':key.startsWith('station:')?prefix+key.slice(8):null;if(k&&!(k in entries)&&valid(k,d.data))entries[k]=d.data;}}catch(e){status.textContent='IndexedDB nicht lesbar; Export abgebrochen: '+e.message;return;}const url=URL.createObjectURL(new Blob([JSON.stringify({format:'h0-device-backup',version:1,entries},null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='H0-Geraetesicherung.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
  status.textContent=Object.keys(entries).length+' lokale Dokumente exportiert.';
 };
@@ -24,10 +36,19 @@ document.getElementById('import').onclick=async()=>{
  const data=JSON.parse(await f.text());
  if(data.format!=='h0-device-backup'||data.version!==1||!data.entries)throw Error('Unbekanntes Sicherungsformat');
  const entries=Object.entries(data.entries);if(entries.some(([k,v])=>!allowed(k)||!valid(k,v)))throw Error('Ungültige Projektdaten');
- if(!confirm('Fehlende Projekte übernehmen? Bestehende Daten bleiben erhalten.'))return;
- const lines=[];
- for(const [k,v] of entries){const old=localStorage.getItem(k),body=JSON.stringify(v);if(old!==null){lines.push(k+': '+(JSON.stringify(JSON.parse(old))===body?'identisch':'KONFLIKT – nicht überschrieben'));continue;}
- localStorage.setItem(k,body);lines.push(k+': importiert');}
+ if(!confirm('Fehlende Projekte übernehmen? Bestehende Daten bleiben erhalten. Bitte alle anderen H0-Tabs schließen.'))return;
+ const docs=await storedDocs();conflicts.replaceChildren();const lines=[];
+ for(const [k,v] of entries){
+ const old=localStorage.getItem(k),body=JSON.stringify(v),other=docs.get(docKey(k));
+ const differs=(old!==null&&JSON.stringify(JSON.parse(old))!==body)||(other&&JSON.stringify(other.data)!==body);
+ if(differs){
+ lines.push(k+': KONFLIKT – nicht überschrieben');
+ const button=document.createElement('button');button.textContent='Ersetzen: '+k;
+ button.onclick=async()=>{if(!confirm('Vorhandenes Dokument wirklich ersetzen? Bitte zuerst Sicherung herunterladen und alle anderen H0-Tabs schließen.'))return;try{await installDoc(k,v);button.disabled=true;status.textContent+='\n'+k+': ausdrücklich ersetzt';}catch(e){status.textContent+='\nFehler: '+e.message;}};
+ conflicts.append(button);continue;
+ }
+ await installDoc(k,v);lines.push(k+': importiert oder identisch');
+ }
  status.textContent=lines.join('\n');
  }catch(e){status.textContent='Import unterbrochen: '+e.message;}
 };
