@@ -1,0 +1,380 @@
+<!doctype html><html lang="de"><head><script src="offline-projects.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fahrzeugpark · H0 Betriebszentrale</title><style>
+:root{color-scheme:dark;--bg:#0e1918;--panel:#192f2b;--line:#3a5d52;--fg:#edf8f2;--muted:#aac5b9;--accent:#95edbd}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 65% 0%,#21463b,transparent 50%),#0e1918;color:var(--fg);font:14px system-ui,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1360px;margin:auto;padding:24px 20px 60px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}
+h1{margin:7px 0;font-size:clamp(26px,4vw,38px)}h2{font-size:20px;margin:0 0 8px}p{color:var(--muted);line-height:1.55}.small{font-size:12px;color:var(--muted)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tabs button[aria-selected=true]{background:var(--accent);color:#0e2a1d}
+button,.btn{background:#295646;border:1px solid #578b70;color:#f1fff6;border-radius:9px;padding:10px 13px;font:inherit;font-weight:650;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}button:hover,.btn:hover{filter:brightness(1.14)}button:disabled{opacity:.4;cursor:not-allowed}.accent{background:var(--accent);color:#142c22}input,select{width:100%;min-width:0;background:#0d2420;border:1px solid #557f70;border-radius:9px;color:var(--fg);padding:10px;font:inherit}input[type=checkbox]{width:auto}label{display:block;font-size:12px;color:#c5dfd1;margin:0 0 5px}
+.subtabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.subtabs button[aria-pressed=true]{background:#91eab9;color:#11291f}.searchstate{font-size:12px;color:#b9d5c7;min-height:22px}.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0}.controls input{max-width:350px}.controls select{max-width:210px}
+.panel{background:#172e28;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}.stats{display:flex;gap:14px;flex-wrap:wrap}.stat{padding:10px 16px;background:#234338;border-radius:10px;min-width:110px}.stat b{display:block;font-size:23px}
+.catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px}.vehicle{background:#1b352e;border:1px solid #476c5e;border-radius:13px;overflow:hidden;display:flex;flex-direction:column}.vehicle .pic{height:132px;background:linear-gradient(140deg,#2a4c42,#112c28);display:grid;place-items:center;overflow:hidden;color:#b0cbc0;font-size:43px}.vehicle .pic img{width:100%;height:100%;object-fit:contain;background:#e5e9e4}.vehicle .body{padding:12px;display:flex;flex-direction:column;gap:7px;flex:1}.vehicle h3{margin:0;font-size:15px}.vehicle .foot{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}.pill{font-size:11px;border:1px solid #648a78;border-radius:100px;padding:4px 8px;color:#d5f1e0}.warn{color:#ffd4a2}.ok{color:#a8f6c6}
+.editor{border:1px solid #629980;border-radius:16px;padding:20px;width:min(720px,calc(100% - 20px));max-height:92dvh;overflow:auto;background:#142b25;color:#f0fff6;box-shadow:0 20px 80px #000b}.editor::backdrop{background:#000b}.editor h2{margin:0 0 15px}.editor .editactions{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}.editor .preview{max-width:230px;max-height:145px;object-fit:contain;background:#e4e8e3;border-radius:8px}.editor .photoRow{display:flex;gap:15px;flex-wrap:wrap;align-items:center;margin-top:14px}.editor .photoRow>div{flex:1;min-width:180px}.editor .form{margin-top:14px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}.form button{align-self:end}.hide{display:none!important}.train{display:flex;gap:7px;align-items:stretch;overflow-x:auto;padding:16px 2px}.train .unit{flex:0 0 170px}.unit{border:1px solid #5b8873;border-radius:12px;background:#254537;overflow:hidden}.unit img{width:100%;height:94px;object-fit:contain;background:#e4e8e4}.unit .placeholder{display:grid;place-items:center;height:94px;font-size:32px}.unit .desc{padding:9px;font-size:12px}.unit .desc button{padding:5px 8px;margin-top:5px}.buyrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #436052;gap:10px;padding:12px 0}.buyrow:last-child{border-bottom:0}
+#message{color:#a8f6c6;min-height:21px}.empty{color:#b3c8be;padding:20px 0}a{color:#a5e9c4}.muted{opacity:.75}footer{font-size:12px;color:#91b5a4;margin-top:28px}
+@media(max-width:600px){.wrap{padding:14px 12px 40px}.catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.vehicle .pic{height:104px}.vehicle .body{padding:9px}.vehicle h3{font-size:13px}.vehicle button{padding:7px;font-size:12px}}
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#173a30"></head><body><div class="wrap">
+<header><div><div class="small">H0 BETRIEBSZENTRALE · FAHRZEUGVERWALTUNG V0.4</div><h1>🚂 Mein Fahrzeugpark</h1><div class="small">Fahrzeugbestand · Zugzusammenstellung · Kaufliste</div></div><a href="index.html" class="btn">⌂ Startseite</a></header>
+<div class="tabs" role="tablist"><button data-tab="bestand" aria-selected="true">🚆 Mein Bestand</button><button data-tab="zuege" aria-selected="false">🧩 Zugzusammenstellung</button><button data-tab="kauf" aria-selected="false">🛒 Kaufliste</button></div>
+<div id="message" role="status"></div>
+<dialog class="editor" id="editDialog" aria-labelledby="editTitle"><form id="editForm"><h2 id="editTitle">Fahrzeug bearbeiten</h2>
+<div class="form">
+<div><label>Fahrzeugart</label><select name="kind"><option value="Lok">Lokomotive</option><option value="Wagen">Wagen</option></select></div>
+<div><label>Hersteller</label><input name="maker" required></div>
+<div><label>Artikelnummer</label><input name="article" required></div>
+<div><label>Loknummer / Bezeichnung</label><input name="number"></div>
+<div><label>EVU / Betreiber</label><input name="operator"></div>
+<div><label>Wagengattung</label><input name="series"></div>
+<div><label>DCC-Adresse</label><input name="dcc" type="number" min="1" max="9999"></div>
+<div><label>Loklänge (mm)</label><input name="locoLengthMm" type="number" min="0" max="2000" step="1" placeholder="z. B. 210"></div>
+<div><label>Melder-Offset VORN (mm)</label><input name="offsetFrontMm" type="number" min="0" max="400" step="1" placeholder="Abstand Stirnseite bis erster messender Achse"></div>
+<div><label>Melder-Offset HINTEN (mm)</label><input name="offsetRearMm" type="number" min="0" max="400" step="1" placeholder="Abstand Heck bis letzte messende Achse"></div>
+<div><label>Anzahl</label><input name="qty" type="number" min="1" step="1" required></div>
+<div><label>Decoder</label><input name="decoder" placeholder="Decoder oder Hersteller"></div>
+<div><label>Lautsprecher</label><select name="sound"><option value="">Unbekannt</option><option value="ja">Ja</option><option value="nein">Nein</option></select></div>
+<div><label>Eingemessen</label><select name="calibrated"><option value="">Unbekannt</option><option value="ja">Ja</option><option value="nein">Nein</option></select></div>
+</div>
+<div class="photoRow"><img class="preview" id="editPreview" alt="Fahrzeugbild" hidden><div><label>Bild aus Galerie wählen</label><input id="editPhoto" type="file" accept="image/*"><p class="small">Bilder werden für den Browserspeicher verkleinert und mit deiner JSON-Sicherung gespeichert.</p><button type="button" id="removePhoto">Bild entfernen</button></div></div>
+<div class="editactions"><button type="button" id="cancelEdit">Abbrechen</button><button type="submit" class="accent">Änderungen speichern</button></div>
+</form></dialog>
+<section id="bestand" class="section"><div class="stats" id="stats"></div><div class="panel"><h2>Fahrzeug aufnehmen</h2><p>Hersteller + Artikelnummer dienen als exakte Produktkennung. Die Website sucht nach Hersteller und Artikelnummer (z. B. PIKO 52772), übernimmt den besten Bildvorschlag und lässt dich Fehlzuordnungen nachträglich korrigieren.</p><form class="form" id="add"><div><label>Typ</label><select name="kind"><option>Lok</option><option>Wagen</option></select></div><div><label>Hersteller</label><input name="maker" required placeholder="z. B. Piko"></div><div><label>Artikelnummer</label><input name="article" required placeholder="52772"></div><div><label>Loknummer / Bezeichnung</label><input name="number" placeholder="232 083-6"></div><div><label>EVU / Betreiber</label><input name="operator" placeholder="ITL"></div><div><label>Gattung</label><input name="series" placeholder="Fcs"></div>
+<div><label>DCC-Adresse (Lok)</label><input name="dcc" type="number" min="1" max="9999" placeholder="232"></div>
+<div><label>Loklänge (mm)</label><input name="locoLengthMm" type="number" min="0" max="2000"></div>
+<div><label>Offset VORN (mm)</label><input name="offsetFrontMm" type="number" min="0" max="400"></div>
+<div><label>Offset HINTEN (mm)</label><input name="offsetRearMm" type="number" min="0" max="400"></div>
+<div><label>Anzahl</label><input name="qty" type="number" min="1" value="1" required></div><button class="accent" type="submit">+ In Bestand</button></form></div>
+<p id="fleetCloudStatus" class="small" style="border:1px solid #3c5c54;border-radius:8px;padding:8px">Fahrzeugliste wird geprüft …</p><div class="subtabs"><button data-stock-kind="Lok" aria-pressed="true">🚂 Lokomotiven</button><button data-stock-kind="Wagen" aria-pressed="false">🚃 Wagen</button></div><div class="controls"><input id="filter" placeholder="Suche nach Baureihe, Hersteller, Artikelnummer ..."><button id="autoImages">↻ Bilder automatisch suchen</button><button id="export">⇩ Daten sichern</button><button id="import">⇧ Daten laden</button><input id="file" type="file" accept="application/json,.json" hidden></div><div class="searchstate" id="imageProgress" role="status"></div><div id="stock" class="catalog"></div></section>
+<section id="zuege" class="section hide"><div class="panel"><h2>Neuen Zug zusammenstellen</h2><p>Klicke auf ein Fahrzeugbild, um es hinten an den Zug anzuhängen. Der verfügbare Bestand wird als <b>verwendet / vorhanden</b> angezeigt. Fehlende Fahrzeuge erscheinen auf der Kaufliste.</p><div class="controls"><input id="trainName" placeholder="Name des Zuges, z. B. ITL Kohlezug"><button class="accent" id="saveTrain">Zug speichern</button><button id="clearTrain">Leeren</button></div><div id="train" class="train"></div><div id="trainSummary" class="small"></div></div><div class="panel"><h2>Fahrzeuge auswählen</h2><div class="controls"><input id="catalogFilter" placeholder="Im Katalog suchen"><button id="newCatalog">+ Weiteres Marktmodell anlegen</button></div><p class="small">Der Katalog beginnt mit deinen bekannten Fahrzeugen und kann um beliebige Hersteller-Artikel erweitert werden. Ein vollständiger Marktbestand ist noch nicht automatisch angebunden.</p><div class="subtabs"><button data-catalog-kind="Lok" aria-pressed="true">🚂 Lokomotiven</button><button data-catalog-kind="Wagen" aria-pressed="false">🚃 Wagen</button></div><div id="catalog" class="catalog"></div></div><div class="panel"><h2>Gespeicherte Zugzusammenstellungen</h2><div id="trains"></div></div></section>
+<section id="kauf" class="section hide"><div class="panel"><h2>Automatische Kaufliste</h2><p>Für jeden gespeicherten oder gerade zusammengestellten Zug wird geprüft, wie viele Fahrzeuge benötigt werden und wie viele du besitzt. Die Kaufliste zeigt die größte gleichzeitig benötigte Menge je Artikel, nicht die Summe aller gespeicherten Zugentwürfe.</p><div id="shopping"></div><div class="small">Echte tagesaktuelle Bestpreise sind derzeit <b>nicht</b> angebunden. Die Shopsuche öffnet aktuelle Treffer; die angezeigten Preise können manuell eingetragen werden und werden als unverifiziert gekennzeichnet.</div></div></section>
+<footer>Speicherung im Browser dieses Geräts. Daten regelmäßig als JSON sichern. Automatisch eingefügte Bilder sind ungeprüfte Vorschläge von Wikimedia Commons. Falsche Bilder kannst du je Fahrzeug ersetzen.</footer></div>
+<script>
+(()=>{'use strict';
+const KEY='h0.fahrzeugpark.v1',SEED=[];
+const $=s=>document.getElementById(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id=()=>('v'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+const norm=x=>String(x||'').toLocaleLowerCase('de-DE').replace(/[^a-z0-9]/g,'');
+const key=v=>norm(v.maker)+'|'+norm(v.article);
+function initial(){return {inventory:SEED,catalog:[],draft:[],trains:[],prices:{},imageChecks:{},imageSearchVersion:5}}
+let hasLocalFleet=false;try{hasLocalFleet=!!localStorage.getItem(KEY)}catch(e){}
+let db;try{db=JSON.parse(localStorage.getItem(KEY))||initial()}catch(e){db=initial()}
+if(!Array.isArray(db.inventory)||!Array.isArray(db.catalog)||!Array.isArray(db.draft)||!Array.isArray(db.trains))db=initial();db.prices=db.prices||{};db.imageChecks=db.imageChecks||{};let stockKind='Lok',catalogKind='Lok',imageRun=false;
+let fleetRevision=null,fleetCloudReady=false,fleetSaving=false,fleetQueued=false,fleetTimer=null;
+const localFleet=window.H0_LOCAL_SERVER===true||window.H0_OFFLINE_APP===true;
+let fleetBaseline=null,fleetPolling=false;
+const fullFleet=d=>({inventory:d.inventory||[],catalog:d.catalog||[],draft:d.draft||[],trains:d.trains||[],prices:d.prices||{},imageChecks:d.imageChecks||{},imageSearchVersion:d.imageSearchVersion||5});
+const fullText=d=>JSON.stringify(fullFleet(d));
+function fleetStatus(t){const e=document.getElementById('fleetCloudStatus');if(e)e.textContent=t}
+function cloudRoster(data){
+ return {inventory:(data.inventory||[]).filter(v=>v&&['Lok','Wagen'].includes(v.kind)).map(v=>({
+  id:v.id,kind:v.kind,number:v.number||'',series:v.series||'',maker:v.maker||'',
+  article:v.article||'',operator:v.operator||'',dcc:v.dcc||'',qty:v.qty||1,
+  locoLengthMm:v.locoLengthMm??null,offsetFrontMm:v.offsetFrontMm??null,offsetRearMm:v.offsetRearMm??null,
+  learning:v.learning&&typeof v.learning==='object'?v.learning:{},
+  image:typeof v.image==='string'&&v.image.startsWith('https://')?v.image:''
+ }))};
+}
+function sameRoster(a,b){return JSON.stringify(cloudRoster(a))===JSON.stringify(cloudRoster(b))}
+function sameRosterExceptLearning(a,b){
+ const ra=cloudRoster(a),rb=cloudRoster(b);
+ for(const v of ra.inventory)delete v.learning;
+ for(const v of rb.inventory)delete v.learning;
+ return JSON.stringify(ra)===JSON.stringify(rb);
+}
+function mergeLearningFromCloud(local,remote){
+ const byId=new Map((remote.inventory||[]).map(v=>[String(v.id||''),v]));
+ for(const v of local.inventory||[]){
+  const r=byId.get(String(v.id||''));if(!r?.learning)continue;
+  const old=v.learning&&typeof v.learning==='object'?v.learning:{};
+  const merged={...old};
+  for(const [k,value] of Object.entries(r.learning)){
+   if(!merged[k]||Number(value?.lastUpdated||0)>Number(merged[k]?.lastUpdated||0))merged[k]=value;
+  }
+  v.learning=merged;
+ }
+}
+async function fleetCloudPush(){
+ if(!fleetCloudReady||fleetSaving){fleetQueued=true;return}
+ fleetSaving=true;fleetQueued=false;
+ const data=localFleet?fullFleet(db):cloudRoster(db);
+ try{
+  const response=await fetch('/api/cloud/data?kind=fleet',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({data,baseRevision:fleetRevision})});
+  const result=await response.json();
+  if(!response.ok||!result.ok){fleetCloudReady=false;fleetStatus('Cloud-Konflikt. Lokaler Bestand bleibt erhalten, bitte JSON sichern und Cloud-Abgleich prüfen.');return}
+  fleetRevision=result.revision;if(localFleet)fleetBaseline=fullText(data);fleetStatus(localFleet?'✓ Fahrzeugpark lokal auf dem PC-Server gespeichert':'✓ Lokliste mit Cloud synchronisiert');
+ }catch(e){fleetStatus('Cloud momentan nicht erreichbar. Fahrzeugliste bleibt lokal gespeichert.')}
+ finally{fleetSaving=false;if(fleetQueued&&fleetCloudReady){fleetQueued=false;clearTimeout(fleetTimer);fleetTimer=setTimeout(fleetCloudPush,800)}}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));hasLocalFleet=true;if(fleetCloudReady){fleetQueued=true;clearTimeout(fleetTimer);fleetTimer=setTimeout(fleetCloudPush,1200)}return true}catch(e){message('Speichern fehlgeschlagen – eventuell ist der Browser-Speicher voll.');return false}}
+async function fleetCloudInit(){
+ if(localFleet){try{await localFleetInit()}catch(e){fleetStatus('Lokaler Server nicht erreichbar; Browserdaten bleiben erhalten')}return;}
+ try{
+  const response=await fetch('/api/cloud/data?kind=fleet',{cache:'no-store'});
+  if(!response.ok)throw Error('Cloud nicht verfügbar');
+  const result=await response.json();if(!result.ok)throw Error('Cloud nicht verfügbar');
+  if(result.exists){
+   fleetRevision=result.revision;
+   if(!hasLocalFleet){
+    db={...initial(),inventory:result.data.inventory};
+    hasLocalFleet=true;localStorage.setItem(KEY,JSON.stringify(db));
+    render();fleetStatus('✓ Lokliste aus der Cloud geladen');
+    fleetCloudReady=true;
+   }else if(sameRosterExceptLearning(db,result.data)){
+    mergeLearningFromCloud(db,result.data);
+    try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
+    fleetStatus('✓ Fahrzeugdaten und lokbezogene Lernfahrten synchronisiert');
+    fleetCloudReady=true;
+   }else{
+    mergeLearningFromCloud(db,result.data);
+    try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
+    fleetStatus('⚠ Dein Fahrzeugbestand unterscheidet sich von der Cloud. Lernwerte wurden geladen, andere Daten bleiben lokal erhalten. Bitte JSON sichern.');
+   }
+  }else if(hasLocalFleet){
+   fleetCloudReady=true;fleetStatus('Deine bestehende Lokliste wird in die Cloud übertragen …');
+   await fleetCloudPush();
+  }else{fleetRevision=null;fleetCloudReady=true;fleetStatus('Lokliste bereit · neue Einträge werden synchronisiert')}
+ }catch(e){fleetStatus('Fahrzeugliste bleibt lokal vorhanden · Cloud-Verbindung noch nicht verfügbar')}
+}
+async function localFleetInit(){
+ const response=await fetch('/api/cloud/data?kind=fleet',{cache:'no-store'});
+ if(!response.ok)throw Error('Lokaler Server nicht erreichbar');
+ const result=await response.json();if(!result.ok)throw Error('Fahrzeugdaten nicht erreichbar');
+ fleetRevision=result.revision;
+ if(result.exists){
+  const remote=fullFleet(result.data);
+  if(hasLocalFleet&&fullText(db)!==fullText(remote)){
+   fleetStatus('⚠ Browserbestand weicht vom Server ab. Bitte Daten sichern. Kein automatisches Überschreiben.');
+   return;
+  }
+  db=remote;hasLocalFleet=true;localStorage.setItem(KEY,JSON.stringify(db));
+  fleetBaseline=fullText(db);render();
+ }
+ fleetCloudReady=true;fleetStatus('✓ Lokaler Fahrzeugpark bereit');
+ if(!result.exists&&hasLocalFleet)await fleetCloudPush();
+ setInterval(localFleetPoll,3000);
+}
+async function localFleetPoll(){
+ if(!fleetCloudReady||fleetSaving||fleetQueued||fleetPolling)return;
+ if(fleetBaseline!==null&&fullText(db)!==fleetBaseline)return;
+ fleetPolling=true;
+ try{
+  const response=await fetch('/api/cloud/data?kind=fleet',{cache:'no-store'});
+  if(!response.ok)return;
+  const result=await response.json();
+  if(!result.ok||!result.exists||result.revision===fleetRevision||fleetSaving||fleetQueued)return;
+  if(fleetBaseline!==null&&fullText(db)!==fleetBaseline)return;
+  if(document.activeElement?.matches('input,textarea,select')||editId!==null||imageRun)return;
+  db=fullFleet(result.data);fleetRevision=result.revision;fleetBaseline=fullText(db);
+  hasLocalFleet=true;localStorage.setItem(KEY,JSON.stringify(db));render();fleetStatus('✓ Fahrzeugpark vom PC-Server aktualisiert');
+ }catch(e){}finally{fleetPolling=false;}
+}
+function message(s){$('message').textContent=s;setTimeout(()=>{if($('message').textContent===s)$('message').textContent=''},6500)}
+function grouped(){const m=new Map();for(const v of db.inventory){const k=key(v);if(!m.has(k))m.set(k,{...v,qty:0,ids:[]});const a=m.get(k);a.qty+=Number(v.qty)||0;a.ids.push(v.id);if(v.image&&(!a.image||v.confirmed&&!a.confirmed)){a.image=v.image;a.confirmed=v.confirmed;a.imageSource=v.imageSource;}}return [...m.values()]}
+function allModels(){const m=new Map();for(const v of [...grouped(),...db.catalog]){const k=key(v);if(!m.has(k))m.set(k,v)}return [...m.values()]}
+function findModel(k){return allModels().find(v=>key(v)===k)}
+function picture(v){return v.image?'<img loading="lazy" src="'+esc(v.image)+'" alt="'+esc(v.maker+' '+v.article)+'" referrerpolicy="no-referrer">':'<span aria-label="Kein Bild">🚆</span>'}
+function picTile(v){return v.image?'<img loading="lazy" src="'+esc(v.image)+'" alt="" referrerpolicy="no-referrer">':'<div class="placeholder">🚆</div>'}
+function used(){const m={};for(const k of db.draft)m[k]=(m[k]||0)+1;return m}
+function have(){const m={};for(const v of grouped())m[key(v)]=v.qty;return m}
+function num(v){return v.number||v.series||v.kind}
+function listCard(v,stockMode){const k=key(v),u=used()[k]||0,h=have()[k]||0;return '<article class="vehicle"><div class="pic">'+picture(v)+'</div><div class="body"><h3>'+esc(num(v))+'</h3><div class="small">'+esc(v.maker)+' · '+esc(v.article)+' · '+esc(v.operator||'')+'</div><div class="pill">'+(stockMode?'Bestand: '+h:'Verwendet: '+u+' / '+h)+'</div>'+(v.image?'<div class="small ok">'+(v.confirmed?'Bild manuell gewählt':v.imageSource?'Automatischer Bildvorschlag':'Bild hinterlegt')+'</div>':'<div class="small warn">Kein geprüftes Bild</div>')+'<div class="foot">'+(stockMode?'<button data-action="edit" data-key="'+esc(k)+'">Bearbeiten</button>':'<button class="accent" data-action="append" data-key="'+esc(k)+'">+ Anhängen</button>')+'<button data-action="retry" data-key="'+esc(k)+'">↻ Anderes suchen</button><button data-action="image" data-key="'+esc(k)+'">✎ Bild ändern</button></div></div></article>'}
+function renderStock(){const a=db.inventory,q=norm($('filter').value),kind=stockKind;let loc=0,wag=0;for(const v of a){if(v.kind==='Lok')loc+=Number(v.qty)||0;else wag+=Number(v.qty)||0} $('stats').innerHTML='<div class="stat"><b>'+loc+'</b>Lokomotiven</div><div class="stat"><b>'+wag+'</b>Wagen</div><div class="stat"><b>'+grouped().length+'</b>verschiedene Artikel</div>';$('stock').innerHTML=a.filter(v=>(!kind||v.kind===kind)&&norm([v.number,v.maker,v.article,v.operator,v.series,v.dcc].join(' ')).includes(q)).map(v=>{const html=listCard(v,true);return html.replace('data-action="edit" data-key="'+esc(key(v))+'"','data-action="edit" data-id="'+esc(v.id)+'"').replace('Bestand: '+(have()[key(v)]||0),'Anzahl: '+v.qty)}).join('')||'<p class="empty">Keine Fahrzeuge gefunden.</p>'}
+function renderCatalog(){const q=norm($('catalogFilter').value);$('catalog').innerHTML=allModels().filter(v=>v.kind===catalogKind&&norm([v.number,v.maker,v.article,v.operator,v.series].join(' ')).includes(q)).map(v=>listCard(v,false)).join('')||'<p>Kein Fahrzeug gefunden. Über „Weiteres Marktmodell anlegen“ kannst du es aufnehmen.</p>'}
+function renderTrain(){const u=used(),h=have();$('train').innerHTML=db.draft.map((k,i)=>{const v=findModel(k);return v?'<div class="unit">'+picTile(v)+'<div class="desc"><b>'+esc(num(v))+'</b><div class="small">'+esc(v.maker)+' '+esc(v.article)+'</div><div class="'+(u[k]>h[k]?'warn':'ok')+'">'+u[k]+' / '+(h[k]||0)+' vorhanden</div><button data-remove="'+i+'">Entfernen</button></div></div>':''}).join('')||'<p class="empty">Noch keine Fahrzeuge. Wähle unten Loks und Wagen aus.</p>';
+const missing=Object.entries(u).filter(([k,n])=>n>(h[k]||0)).length;$('trainSummary').textContent=db.draft.length+' Fahrzeuge · '+missing+' verschiedene fehlende Artikel'}
+function requirements(){const sets=[db.draft,...db.trains.map(t=>t.items)];const need={};for(const set of sets){const curr={};for(const k of set)curr[k]=(curr[k]||0)+1;for(const [k,n] of Object.entries(curr))need[k]=Math.max(need[k]||0,n)}return need}
+function renderShopping(){const need=requirements(),owned=have(),missing=Object.entries(need).filter(([k,n])=>n>(owned[k]||0));$('shopping').innerHTML=missing.map(([k,n])=>{const v=findModel(k);if(!v)return '';const shortage=n-(owned[k]||0),price=db.prices[k]||'',search=encodeURIComponent([v.maker,v.article,'H0'].join(' '));return '<div class="buyrow"><div><b>'+esc(v.maker)+' '+esc(v.article)+'</b> · '+esc(num(v))+'<div class="small">Benötigt '+n+' · Vorhanden '+(owned[k]||0)+' · <b class="warn">Kaufen: '+shortage+'</b></div></div><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><label>Preis pro Stück (€) · manuell<input data-price="'+esc(k)+'" type="number" min="0" step="0.01" value="'+esc(price)+'" placeholder="Unbekannt" style="width:130px"></label><a class="btn" href="https://www.ebay.de/sch/i.html?_nkw='+search+'" target="_blank" rel="noopener">eBay-Suche</a><a class="btn" href="https://www.google.com/search?tbm=shop&q='+search+'" target="_blank" rel="noopener">Preisvergleich</a></div></div>'}).join('')||'<p class="ok">✓ Für deine aktuell geplanten Zugzusammenstellungen fehlen keine Fahrzeuge.</p>';
+let total=0,complete=true;for(const [k,n] of missing){if(!Number(db.prices[k]))complete=false;else total+=(n-(owned[k]||0))*Number(db.prices[k])}$('shopping').insertAdjacentHTML('beforeend','<p class="small">'+(complete?'Manuell erfasste Gesamtkosten: '+total.toFixed(2)+' € (nicht live verifiziert)':'Noch kein vollständiger Preisstand vorhanden.')+'</p>')}
+function renderSaved(){$('trains').innerHTML=db.trains.map(t=>'<div class="buyrow"><div><b>'+esc(t.name)+'</b><div class="small">'+t.items.length+' Fahrzeuge</div></div><div><button data-load="'+esc(t.id)+'">Bearbeiten</button> <button data-delete="'+esc(t.id)+'">Löschen</button></div></div>').join('')||'<p class="empty">Noch keine gespeicherten Züge.</p>'}
+function render(){renderStock();renderCatalog();renderTrain();renderShopping();renderSaved();document.querySelectorAll("[data-stock-kind]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.stockKind===stockKind)));document.querySelectorAll("[data-catalog-kind]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.catalogKind===catalogKind)))}
+let editId=null,editImageValue='',editImageChanged=false;
+function openVehicleEdit(id){
+ const v=db.inventory.find(x=>x.id===id);if(!v)return;
+ editId=id;editImageValue=v.image||'';editImageChanged=false;
+ const f=$('editForm');for(const name of ['kind','maker','article','number','operator','series','dcc','locoLengthMm','offsetFrontMm','offsetRearMm','qty','decoder','sound','calibrated']){
+  const el=f.elements.namedItem(name);if(el)el.value=v[name]===null||v[name]===undefined?'':String(v[name]);
+ }
+ $('editPhoto').value='';
+ refreshEditPreview();$('editDialog').showModal();
+}
+function refreshEditPreview(){
+ const img=$('editPreview');img.hidden=!editImageValue;
+ if(editImageValue)img.src=editImageValue;else img.removeAttribute('src');
+}
+function resizePhoto(file){
+ return new Promise((resolve,reject)=>{
+  if(!file.type.startsWith('image/'))return reject(Error('Bitte ein Bild auswählen.'));
+  if(file.size>18*1024*1024)return reject(Error('Bild zu groß (maximal 18 MB).'));
+  const reader=new FileReader();
+  reader.onerror=()=>reject(Error('Bilddatei konnte nicht gelesen werden.'));
+  reader.onload=()=>{
+   const image=new Image();
+   image.onerror=()=>reject(Error('Bildformat konnte nicht verarbeitet werden.'));
+   image.onload=()=>{
+    const scale=Math.min(1,900/Math.max(image.naturalWidth,image.naturalHeight));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    const context=canvas.getContext('2d');if(!context)return reject(Error('Bildverarbeitung nicht verfügbar.'));
+    context.fillStyle='#ffffff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);
+    resolve(canvas.toDataURL('image/jpeg',0.72));
+   };image.src=reader.result;
+  };reader.readAsDataURL(file);
+ });
+}
+$('editPhoto').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ const current=editId;
+ try{const image=await resizePhoto(file);if(editId!==current)return;editImageValue=image;editImageChanged=true;refreshEditPreview();message('Foto geladen. Zum Übernehmen bitte Änderungen speichern.');}
+ catch(err){message(err.message||'Bild konnte nicht geladen werden.');}
+});
+$('removePhoto').onclick=()=>{editImageValue='';editImageChanged=true;refreshEditPreview();$('editPhoto').value='';};
+$('cancelEdit').onclick=()=>$('editDialog').close();
+$('editForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const previous=db.inventory.find(v=>v.id===editId);if(!previous)return;
+ const data=new FormData(e.currentTarget),fields=['kind','maker','article','number','operator','series','dcc','decoder','sound','calibrated'];
+ const updated={...previous};
+ for(const field of fields)updated[field]=String(data.get(field)||'').trim();
+ const count=Number(data.get('qty'));if(!Number.isInteger(count)||count<1)return message('Anzahl muss eine ganze Zahl ab 1 sein.');
+ updated.qty=count;
+ for(const field of ['locoLengthMm','offsetFrontMm','offsetRearMm']){
+  const raw=String(data.get(field)||'').trim(),n=Number(raw);
+  if(raw!==''&&(!Number.isFinite(n)||n<0||n>2000))return message(field+': Bitte einen gültigen Wert in mm eingeben');
+  updated[field]=raw===''?null:n;
+ }
+
+ if(!updated.maker||!updated.article)return message('Hersteller und Artikelnummer sind Pflichtfelder.');
+ if(editImageChanged){updated.image=editImageValue;updated.confirmed=!!editImageValue;updated.imageSource=editImageValue?'Galerie-Upload':'';}
+ const oldKey=key(previous),newKey=key(updated);
+ if(oldKey!==newKey){
+  const wasOnlyItem=db.inventory.filter(x=>key(x)===oldKey).length===1;
+  if(wasOnlyItem){
+   db.draft=db.draft.map(k=>k===oldKey?newKey:k);
+   db.trains.forEach(t=>{t.items=t.items.map(k=>k===oldKey?newKey:k)});
+   const oldCatalog=db.catalog.find(x=>key(x)===oldKey);
+   if(oldCatalog&&!db.catalog.some(x=>key(x)===newKey)){oldCatalog.maker=updated.maker;oldCatalog.article=updated.article;}
+  }
+ }
+ const index=db.inventory.findIndex(v=>v.id===editId);
+ db.inventory[index]=updated;
+ if(!save()){db.inventory[index]=previous;return;}
+ $('editDialog').close();editId=null;render();message('Fahrzeugdaten und Bild gespeichert.');
+});
+function editImage(k){const v=findModel(k);if(!v)return;const url=prompt('Direkte Bild-URL (https://…) einfügen oder leer lassen, um ein Bild vorzuschlagen:',v.image||'');if(url===null)return;if(url.trim()){try{const p=new URL(url.trim());if(p.protocol!=='https:')throw Error();}catch(e){return message('Bitte eine gültige HTTPS-Bildadresse verwenden.')}updateModels(k,{image:url.trim(),confirmed:true});render();return}
+suggestImage(k)}
+function updateModels(k,patch){for(const v of [...db.inventory,...db.catalog])if(key(v)===k)Object.assign(v,patch);save()}
+async function suggestImage(k){const v=findModel(k);if(!v)return;message('Wikimedia Commons wird nach passenden Fahrzeugfotos durchsucht …');const term=[v.maker,v.article,v.number||v.series].filter(Boolean).join(' ');try{
+const api=new URL('https://commons.wikimedia.org/w/api.php');api.searchParams.set('action','query');api.searchParams.set('generator','search');api.searchParams.set('gsrsearch',term+' filetype:bitmap');api.searchParams.set('gsrnamespace','6');api.searchParams.set('gsrlimit','8');api.searchParams.set('prop','imageinfo');api.searchParams.set('iiprop','url|extmetadata');api.searchParams.set('iiurlwidth','540');api.searchParams.set('format','json');api.searchParams.set('origin','*');
+const r=await fetch(api);if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();const arr=Object.values(data.query?.pages||{}).filter(p=>p.imageinfo?.[0]?.thumburl);if(!arr.length){message('Kein automatischer Bildvorschlag gefunden. Du kannst eine Bild-URL selbst eintragen.');return}
+const chosen=arr[0];const image=chosen.imageinfo[0].thumburl;const ok=confirm('Möglicher Bildtreffer: '+chosen.title+'\n\nDieses Bild kann eine andere Lokvariante oder das Vorbild statt des H0-Modells zeigen. Nur verwenden, wenn du die Zuordnung geprüft hast.\n\nBild-URL: '+image+'\n\nAls Fahrzeugbild übernehmen?');
+if(ok){updateModels(k,{image,confirmed:true});render();message('Bild übernommen.')}else message('Bild nicht übernommen. Versuche eine direkte Bild-URL.');
+}catch(e){message('Bildsuche derzeit nicht verfügbar. Du kannst eine Bild-URL manuell hinterlegen.')}}
+
+const IMG_RETRY_MS=7*86400000,delay=ms=>new Promise(r=>setTimeout(r,ms));
+if(db.imageSearchVersion!==5){db.imageSearchVersion=5;db.imageChecks={};save();}
+function imageMetadata(p){
+ const raw=String(p.title||'')+' '+String(p.imageinfo?.[0]?.extmetadata?.ImageDescription?.value||'').replace(/<[^>]*>/g,' ');
+ return raw.toLocaleLowerCase('de-DE');
+}
+function scorePhoto(v,p,searchIndex){
+ const meta=imageMetadata(p),title=String(p.title||'').toLocaleLowerCase('de-DE');
+ const maker=String(v.maker||'').toLocaleLowerCase('de-DE');
+ const article=String(v.article||'').toLocaleLowerCase('de-DE');
+ const number=String(v.number||'').toLocaleLowerCase('de-DE');
+ const series=String(v.series||'').toLocaleLowerCase('de-DE');
+ const normText=x=>String(x||'').toLocaleLowerCase('de-DE').replace(/[^a-z0-9]/g,'');
+ const full=normText(meta),articleFound=article.length>=3&&full.includes(normText(article));
+ const hasMaker=meta.includes(maker),hasNumber=number.length>=4&&full.includes(normText(number));
+ const hasSeries=series.length>=3&&meta.includes(series);
+ const thumb=p.imageinfo?.[0]?.thumburl;
+ if(!thumb||!/^https:\/\//.test(thumb))return -100;
+ // An article match is the strongest clue; other evidence improves ranking.
+ let score=(articleFound?90:0)+(hasMaker?28:0)+(hasNumber?24:0)+(hasSeries?12:0);
+ if(title.includes(article))score+=20;
+ if(/modellbahn|model railway|h0|1:87|piko|roco|trix|brawa|sudexpress|mehano/i.test(meta))score+=8;
+ if(/logo|diagram|map|station building|museum sign|timetable/i.test(title))score-=35;
+ score-=searchIndex*4;
+ return score;
+}
+async function commonsSearch(term){
+ const url=new URL('https://commons.wikimedia.org/w/api.php');
+ for(const [k,value] of Object.entries({action:'query',generator:'search',gsrsearch:term,gsrnamespace:'6',gsrlimit:'20',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'540',format:'json',origin:'*'}))url.searchParams.set(k,value);
+ const res=await fetch(url.toString());if(!res.ok)throw Error('Wikimedia HTTP '+res.status);
+ const data=await res.json();return Object.values(data.query?.pages||{}).filter(p=>p.imageinfo?.[0]?.thumburl);
+}
+async function findBestImage(v){
+ const maker=String(v.maker||'').trim(),article=String(v.article||'').trim();
+ if(!maker||!article)return null;
+ // Search public websites by manufacturer and catalogue number.
+ const url='/api/vehicle-image?maker='+encodeURIComponent(maker)+'&article='+encodeURIComponent(article);
+ try{
+  const response=await fetch(url,{credentials:'same-origin',cache:'no-store'});
+  if(response.ok){
+   const result=await response.json();
+   if(result.image&&result.image.startsWith('https://')){
+    return {image:result.image,imageSource:result.imageSource||'Web-Bildsuche: '+maker+' '+article,sourcePage:result.sourcePage||'',confirmed:false,imageConfidence:'Vorschlag'};
+   }
+  }
+ }catch(e){console.warn('Web-Bildsuche derzeit nicht verfügbar',e);}
+ // Fallback to Wikimedia Commons, always using the same maker + article query.
+ const queries=['"'+maker+'" "'+article+'"',maker+' '+article];
+ const seen=new Set(),ranked=[];
+ for(let i=0;i<queries.length;i++){
+  let results=[];
+  try{results=await commonsSearch(queries[i]);}catch(e){continue;}
+  for(const p of results){
+   const image=p.imageinfo?.[0]?.thumburl;if(!image||seen.has(image))continue;seen.add(image);
+   const text=imageMetadata(p).replace(/[^a-z0-9]/g,'');
+   const clean=x=>String(x).toLocaleLowerCase('de-DE').replace(/[^a-z0-9]/g,'');
+   if(!text.includes(clean(maker))||!text.includes(clean(article)))continue;
+   const title=String(p.title||'').toLowerCase();
+   ranked.push({p,score:100+(title.includes(article.toLowerCase())?25:0)+(title.includes(maker.toLowerCase())?15:0)-i*2});
+  }
+  if(ranked.length)break;
+ }
+ ranked.sort((a,b)=>b.score-a.score);
+ if(!ranked.length)return null;
+ const top=ranked[0];
+ return {image:top.p.imageinfo[0].thumburl,imageSource:'Wikimedia Commons: '+top.p.title,confirmed:false,imageConfidence:'Vorschlag'};
+}
+async function autoFindImages(force=false,only=null,replaceExisting=false){
+ if(imageRun){message('Die Bildsuche läuft bereits.');return;}
+ imageRun=true;$('autoImages').disabled=true;
+ try{
+  const items=allModels().filter(v=>(replaceExisting||!v.image)&&v.maker&&v.article&&(!only||only.includes(key(v)))&&(force||!db.imageChecks[key(v)]||Date.now()-db.imageChecks[key(v)]>IMG_RETRY_MS));
+  let found=0,failed=0;
+  for(let i=0;i<items.length;i++){
+   const v=items[i],k=key(v);$('imageProgress').textContent='Bildvorschläge '+(i+1)+' / '+items.length+': '+v.maker+' '+v.article;
+   try{
+    const hit=await findBestImage(v);
+    const current=findModel(k);
+    if(hit&&(replaceExisting||!current?.image)){updateModels(k,hit);found++;render();}
+   }catch(e){failed++;}
+   db.imageChecks[k]=Date.now();save();
+   if(i<items.length-1)await delay(300);
+  }
+  $('imageProgress').textContent=items.length?'Fertig: '+found+' Bilder automatisch eingesetzt, '+(items.length-found)+' ohne brauchbares Bild.'+(failed?' '+failed+' Abfragen fehlgeschlagen.':''):'Keine neuen Fahrzeuge zu durchsuchen.';
+ }finally{imageRun=false;$('autoImages').disabled=false;}
+}
+document.querySelectorAll('[data-stock-kind]').forEach(b=>b.onclick=()=>{stockKind=b.dataset.stockKind;render()});
+document.querySelectorAll('[data-catalog-kind]').forEach(b=>b.onclick=()=>{catalogKind=b.dataset.catalogKind;render()});
+$('autoImages').onclick=()=>autoFindImages(true);
+$('add').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget);const v={id:id(),kind:f.get('kind'),maker:String(f.get('maker')).trim(),article:String(f.get('article')).trim(),number:String(f.get('number')).trim(),operator:String(f.get('operator')).trim(),series:String(f.get('series')).trim(),qty:Math.max(1,Number(f.get('qty'))||1),
+dcc:String(f.get('dcc')||'').trim(),
+locoLengthMm:f.get('locoLengthMm')?Number(f.get('locoLengthMm')):null,
+offsetFrontMm:f.get('offsetFrontMm')?Number(f.get('offsetFrontMm')):null,
+offsetRearMm:f.get('offsetRearMm')?Number(f.get('offsetRearMm')):null,
+learning:{},image:''};if(!v.maker||!v.article)return;if(db.inventory.some(x=>key(x)===key(v))){const old=db.inventory.find(x=>key(x)===key(v));old.qty+=v.qty}else db.inventory.push(v);save();e.currentTarget.reset();render();message('Fahrzeugbestand aktualisiert.');autoFindImages(false,[key(v)])});
+document.body.addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;const action=btn.dataset.action,k=btn.dataset.key;if(action==='append'){db.draft.push(k);save();render();return}if(action==='image')return editImage(k);if(action==='retry')return autoFindImages(true,[k],true);if(action==='edit')return openVehicleEdit(btn.dataset.id);
+if(btn.dataset.remove!==undefined){db.draft.splice(Number(btn.dataset.remove),1);save();render();return}
+if(btn.dataset.load){const t=db.trains.find(x=>x.id===btn.dataset.load);if(t){db.draft=[...t.items];$('trainName').value=t.name;save();render()}return}
+if(btn.dataset.delete){db.trains=db.trains.filter(t=>t.id!==btn.dataset.delete);save();render();return}});
+$('saveTrain').onclick=()=>{if(!db.draft.length)return message('Bitte zuerst Fahrzeuge hinzufügen.');const name=$('trainName').value.trim()||'Zug '+(db.trains.length+1);db.trains.push({id:id(),name,items:[...db.draft]});save();render();message('Zugzusammenstellung gespeichert.')};
+$('clearTrain').onclick=()=>{db.draft=[];$('trainName').value='';save();render()};
+$('newCatalog').onclick=()=>{const maker=prompt('Hersteller des Marktmodells:');if(!maker?.trim())return;const article=prompt('Artikelnummer:');if(!article?.trim())return;const kind=prompt('Lok oder Wagen?','Wagen')||'Wagen';const number=prompt('Baureihe / Typ / Wagengattung:','')||'';const v={id:id(),kind:/lok/i.test(kind)?'Lok':'Wagen',maker:maker.trim(),article:article.trim(),number:number.trim(),qty:0,image:''};if(allModels().some(x=>key(x)===key(v)))return message('Artikel ist schon im Katalog.');db.catalog.push(v);save();render();message('Marktmodell dem Katalog hinzugefügt.');autoFindImages(false,[key(v)])};
+$('filter').oninput=renderStock;$('catalogFilter').oninput=renderCatalog;
+$('shopping').addEventListener('change',e=>{const k=e.target.dataset.price;if(!k)return;const n=Number(e.target.value);if(!e.target.value)delete db.prices[k];else if(Number.isFinite(n)&&n>=0)db.prices[k]=n;save();renderShopping()});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(t=>t.setAttribute('aria-selected',String(t===b)));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('hide',s.id!==b.dataset.tab))});
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({format:'h0-fahrzeugpark',version:1,...db},null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='H0-Fahrzeugpark.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const v=JSON.parse(await file.text());if(!Array.isArray(v.inventory)||!Array.isArray(v.catalog)||!Array.isArray(v.trains)||!Array.isArray(v.draft))throw Error('Falsches Format');if(!confirm('Vorhandene Fahrzeugdaten durch die importierte Sicherung ersetzen?'))return;db={inventory:v.inventory,catalog:v.catalog,trains:v.trains,draft:v.draft,prices:v.prices||{},imageChecks:v.imageChecks||{},imageSearchVersion:5};save();render();message('Sicherung importiert.');autoFindImages()}catch(e){message('Die JSON-Datei konnte nicht importiert werden.')}e.target.value=''};
+render();fleetCloudInit();if(!window.H0_OFFLINE_APP)autoFindImages();
+})();
+</script><script src="z21-global.js"></script></body></html>
