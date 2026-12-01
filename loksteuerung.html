@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="de"><head><script src="offline-projects.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Loksteuerung · H0 Betriebszentrale</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1c1a;--panel:#1b342e;--line:#3a6659;--text:#eaf8f0;--muted:#aecabc;--green:#85e1b4;--red:#ff8c8c}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% 0%,#1d4739 0%,transparent 50%),#0c1918;color:var(--text);font:15px system-ui,Segoe UI,sans-serif}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:16px max(16px,calc((100vw - 1060px)/2));background:#0b1c19d9}
+header b{font-size:17px}header small{display:block;color:var(--muted);font-size:12px;margin-top:3px}nav{display:flex;gap:7px;flex-wrap:wrap;margin-left:auto}
+a,.btn{border:1px solid #52796b;background:#254338;color:var(--text);text-decoration:none;padding:10px 13px;border-radius:9px;font:inherit;cursor:pointer}
+a:hover,.btn:hover{background:#356553}.active{background:#376f59;border-color:#94d4ae}.btn:disabled{opacity:.42;cursor:not-allowed}
+main{max-width:1060px;padding:24px 16px 70px;margin:auto}h1{font-size:clamp(24px,4vw,36px);margin:0 0 8px}p{color:var(--muted);line-height:1.55}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+section{background:linear-gradient(150deg,#1c382f,#162a27);border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0}
+label{display:block;font-size:12px;font-weight:700;color:#c5ded1;margin:0 0 8px}
+input[type=number]{font:700 20px system-ui;background:#0d211d;border:1px solid #689f87;color:white;padding:11px 12px;border-radius:9px;max-width:175px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.spread{justify-content:space-between}
+.state{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:16px 0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#7d827e}.dot.ok{background:#7de3aa}.dot.bad{background:var(--red)}
+.value{font-size:50px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-2px}.suffix{color:var(--muted);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--green);height:32px;cursor:pointer}
+.direction{display:grid;grid-template-columns:1fr 1fr;gap:10px}.direction button{padding:16px 8px;font-weight:750}.direction .selected{background:#448964;border-color:#b0f3cb;color:white}
+.stop{background:#9e3030;border:1px solid #ff8989;color:white;font-weight:800;padding:15px 20px;border-radius:9px;cursor:pointer}.stop:disabled{opacity:.45}
+.light{padding:15px 22px;font-weight:750}.light.on{background:#b08b2d;border-color:#ffe293;color:#fff4d1}
+.notice{font-size:12px;border:1px solid #536c60;border-radius:9px;background:#183029;padding:12px;color:#bed3c7;margin-top:17px}
+.status{background:#0b201a;border:1px solid #426b58;padding:14px;border-radius:10px;color:#cdebd7;font-size:13px;min-height:49px;line-height:1.5}
+small{color:var(--muted)}.mini{font-size:12px}.check{display:flex;gap:8px;align-items:center;color:#e3f6e8;font-size:13px;padding:14px 0}.check input{width:18px;height:18px;accent-color:var(--green)}
+hr{border:0;border-top:1px solid #365747;margin:21px 0}
+@media(max-width:720px){.grid{grid-template-columns:1fr}header{padding:14px}nav{margin-left:0}section{padding:16px}.value{font-size:42px}}
+</style>
+
+</head>
+<body><header><div><b>🚂 H0 BETRIEBSZENTRALE</b><small>Loksteuerung · V0.9.26</small></div><nav><a href="index.html">⌂ Startseite</a><a href="stellwerk.html" id="backStation">▤ Stellwerk</a><a class="active" href="loksteuerung.html">🚂 Loksteuerung</a></nav></header>
+<main><h1>Loksteuerung</h1><p>Lokadresse einstellen, Fahrtrichtung wählen, Geschwindigkeit regeln und mit F0 das Spitzenlicht schalten. Der Regler beginnt immer bei 0.</p>
+<div class="grid"><section><div class="row spread"><h2 style="margin:0;font-size:20px">Fahrregler</h2><span class="mini">DCC · 128 Fahrstufen</span></div>
+<div class="state"><span id="dot" class="dot"></span><span id="connection">Mit z21 verbinden …</span></div>
+<label for="fleetSelect">Lok aus meinem Fahrzeugpark auswählen</label>
+<div class="row" style="align-items:stretch"><select id="fleetSelect" style="min-width:0;flex:1;background:#0d211d;border:1px solid #689f87;color:white;padding:12px;border-radius:9px;font:inherit"><option value="">⟳ Fahrzeugliste wird geladen …</option></select><button class="btn" id="fleetRefresh" type="button" title="Fahrzeugliste erneut laden">⟳</button></div>
+<div class="row" id="fleetPreview" style="margin:12px 0;gap:12px;display:none">
+<img id="fleetPhoto" alt="" style="height:72px;width:100px;object-fit:contain;background:#0b241c;border:1px solid #46745f;border-radius:9px" hidden>
+<div><div id="fleetName" style="font-weight:750"></div><small id="fleetMeta"></small></div>
+</div>
+<p class="mini" id="fleetHint">Es werden nur Lokomotiven aus deinem vorhandenen Fahrzeugpark angezeigt.</p>
+<label for="locoAddr" style="margin-top:17px">DCC-Adresse der ausgewählten Lok (oder manuell)</label><div class="row"><input id="locoAddr" type="number" min="1" max="9999" step="1" value="3"><button class="btn" type="button" id="connect" style="display:none">Neu verbinden</button></div>
+<hr><label>Fahrtrichtung</label><div class="direction"><button class="btn selected" id="forward">↑ Vorwärts</button><button class="btn" id="reverse">↓ Rückwärts</button></div>
+<div style="margin:26px 0 8px" class="row spread"><span class="suffix">Fahrstufe</span><div><span class="value" id="speedValue">0</span><span class="suffix"> / 126</span></div></div>
+<input type="range" min="0" max="126" step="1" value="0" id="speed" aria-label="Fahrgeschwindigkeit" disabled>
+<div class="row spread"><span class="mini">0 · Halt</span><span class="mini">126 · Maximum</span></div>
+<div style="margin:24px 0 0" class="row"><button id="stop" type="button" class="stop" disabled title="Nur ausgewählte Lok auf Fahrstufe 0 setzen – Stromversorgung und Verbindung bleiben eingeschaltet">■ STOPP · Fahrstufe 0</button></div>
+<div class="notice">Bei einem Richtungswechsel wird zuerst auf Fahrstufe 0 geschaltet. <strong>Die tatsächliche Lokgeschwindigkeit wird nicht zurückgemeldet.</strong> Fahrten nur unter Aufsicht und mit freier Strecke testen.</div>
+</section>
+<section><h2 style="margin:0 0 22px;font-size:20px">Licht &amp; Freigabe</h2>
+<p class="mini">Die Loksteuerung ist bei aktiver z21-Verbindung automatisch bedienbar. Beim Wechsel der Lokadresse wird die zuvor gesteuerte Lok auf Fahrstufe 0 gesetzt.</p><hr>
+<label>Lokfunktion</label><button class="btn light" id="f0" disabled>💡 F0 · Licht AUS</button>
+<p class="mini">Schaltet F0 ein oder aus. Ob die Lok tatsächlich reagiert, hängt vom Decoder und dessen Einstellungen ab.</p><hr>
+<label>Verbindung / Rückmeldung</label><div class="status" id="status" role="status">Bereit. Keine Fahrbefehle gesendet.</div>
+<p class="mini" id="bridgeHelp" style="margin-top:16px">Für echte Lokbefehle die Betriebszentrale im z21-WLAN über die PC-Brücke öffnen.</p>
+</section></div></main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const local=window.H0_LOCAL_BRIDGE?.automatic?window.H0_LOCAL_BRIDGE:null;
+const online=!local;
+const p=new URLSearchParams(location.search),station=p.get('station');
+if(station)$('backStation').href='stellwerk.html?station='+encodeURIComponent(station);
+let disposed=false,socket=null,connected=false,armed=false,direction=1,speed=0,light=false,activeAddress=null,initAttempt=false,sendTimer=null;
+const status=t=>{$('status').textContent=t};
+let fleetLoks=[];
+const fleetKey='h0.fahrzeugpark.v1';
+const DEFAULT_FLEET=[{"id":"pdf-l-0","kind":"Lok","number":"232 083-6","article":"52772","maker":"Piko","dcc":"232","operator":"EBS","qty":1,"image":""},{"id":"pdf-l-1","kind":"Lok","number":"232 083-6","article":"52772","maker":"Piko","dcc":"","operator":"EBS","qty":1,"image":""},{"id":"pdf-l-2","kind":"Lok","number":"285 119-4","article":"57540","maker":"Piko","dcc":"119","operator":"ITL","qty":1,"image":""},{"id":"pdf-l-3","kind":"Lok","number":"285 119-4","article":"57540","maker":"Piko","dcc":"117","operator":"ITL","qty":1,"image":""},{"id":"pdf-l-4","kind":"Lok","number":"159 102-3","article":"S1591020","maker":"Sudexpress","dcc":"102","operator":"ITL","qty":1,"image":""},{"id":"pdf-l-5","kind":"Lok","number":"193 897-6","article":"71305","maker":"Piko","dcc":"193","operator":"ITL","qty":1,"image":""},{"id":"pdf-l-6","kind":"Lok","number":"185 550-1","article":"73599","maker":"Roco","dcc":"185","operator":"ITL","qty":1,"image":""},{"id":"pdf-l-7","kind":"Lok","number":"118 552-9","article":"59568","maker":"Piko","dcc":"118","operator":"ITL","qty":1,"image":""},{"id":"pdf-l-8","kind":"Lok","number":"285 106-1","article":"22285","maker":"Trix","dcc":"285","operator":"","qty":1,"image":""},{"id":"pdf-l-9","kind":"Lok","number":"202 597-1","article":"7300046","maker":"Roco","dcc":"202","operator":"ITL","qty":1,"image":""},{"id":"pdf-l-10","kind":"Lok","number":"102 004","article":"42608","maker":"Brawa","dcc":"","operator":"ITL","qty":1,"image":""},{"id":"pdf-l-11","kind":"Lok","number":"250 006-4","article":"58915","maker":"Mehano","dcc":"250","operator":"ITL","qty":1,"image":""},{"id":"pdf-l-12","kind":"Lok","number":"152 197-0","article":"51133","maker":"Piko","dcc":"52","operator":"ITL","qty":1,"image":""},{"id":"pdf-l-13","kind":"Lok","number":"293 01","article":"41228","maker":"Brawa","dcc":"93","operator":"ITL","qty":1,"image":""},{"id":"pdf-l-14","kind":"Lok","number":"143 326-7","article":"51720","maker":"Piko","dcc":"143","operator":"DB","qty":1,"image":""},{"id":"pdf-l-15","kind":"Lok","number":"146 017-9","article":"57938","maker":"Piko","dcc":"","operator":"DB","qty":1,"image":""},{"id":"pdf-l-16","kind":"Lok","number":"146 010-4","article":"57937","maker":"Piko","dcc":"","operator":"DB","qty":1,"image":""},{"id":"pdf-l-17","kind":"Lok","number":"18 201","article":"25020","maker":"Trix","dcc":"18","operator":"DR","qty":1,"image":""},{"id":"pdf-l-18","kind":"Lok","number":"111 215-0","article":"51848","maker":"Piko","dcc":"111","operator":"RADV","qty":1,"image":""}];
+function vehicleText(v){return [v.number||v.series||'Lok',v.maker||'',v.operator||''].filter(Boolean).join(' · ')}
+function setFleetHint(t){$('fleetHint').textContent=t}
+function updateFleetPreview(v){
+ const area=$('fleetPreview'),photo=$('fleetPhoto');
+ if(!v){area.style.display='none';photo.hidden=true;return}
+ area.style.display='flex';$('fleetName').textContent=v.number||v.series||'Lok';
+ $('fleetMeta').textContent=[v.maker||'',v.article||'',v.operator||'', 'DCC '+(v.dcc||'nicht hinterlegt')].filter(Boolean).join(' · ');
+ if(typeof v.image==='string' && (v.image.startsWith('data:image/')||v.image.startsWith('https://'))){photo.src=v.image;photo.hidden=false}else{photo.hidden=true;photo.removeAttribute('src')}
+}
+async function loadFleet(){
+ const picker=$('fleetSelect');let localData=null,source='';
+ try{localData=JSON.parse(localStorage.getItem(fleetKey)||'null')}catch(e){}
+ let data=null;
+ try{
+  const result=await fetch('/api/cloud/data?kind=fleet',{cache:'no-store'});
+  if(result.ok){const cloud=await result.json();if(cloud.ok&&cloud.exists&&Array.isArray(cloud.data?.inventory)&&cloud.data.inventory.some(v=>v?.kind==='Lok')){data=cloud.data;source='Cloud'}}
+ }catch(e){}
+ if((!data||!data.inventory.some(v=>v?.kind==='Lok'))&&localData?.inventory?.some(v=>v?.kind==='Lok')){data=localData;source='diesem Browser'}
+ if(!data||!data.inventory?.some(v=>v?.kind==='Lok')){data={inventory:DEFAULT_FLEET};source='der ursprünglichen Fahrzeugpark-Grundliste'}
+ fleetLoks=(data?.inventory||[]).filter(v=>v?.kind==='Lok'&&(Number(v.qty)||0)>0);
+ const oldId=picker.value;
+ picker.replaceChildren();
+ const empty=document.createElement('option');empty.value='';empty.textContent='— Lok auswählen —';picker.appendChild(empty);
+ for(let i=0;i<fleetLoks.length;i++){
+  const v=fleetLoks[i],opt=document.createElement('option');opt.value=String(i);
+  const a=Number(v.dcc),valid=Number.isInteger(a)&&a>=1&&a<=9999&&String(v.dcc||'').trim()!=='';
+  opt.textContent=vehicleText(v)+(valid?' · DCC '+a:' · DCC-Adresse fehlt');
+  picker.appendChild(opt);
+ }
+ if(oldId!==''&&Number(oldId)<fleetLoks.length)picker.value=oldId;
+ if(picker.value!=='')$('fleetSelect').dispatchEvent(new Event('change'));
+ setFleetHint(fleetLoks.length?fleetLoks.length+' Lok(s) aus '+source+' geladen. Fehlende DCC-Adressen kannst du unten jederzeit eingeben.':'Keine Loks gefunden. Öffne deinen Fahrzeugpark und aktualisiere die Seite.');
+}
+$('fleetRefresh').onclick=loadFleet;
+$('fleetSelect').onchange=()=>{
+ const i=$('fleetSelect').value;
+ const v=i===''?null:fleetLoks[Number(i)];
+ updateFleetPreview(v);
+ if(v){
+  const n=Number(v.dcc);
+  if(Number.isInteger(n)&&n>=1&&n<=9999&&String(v.dcc||'').trim()!==''){$('locoAddr').value=String(n);selectAddress();setFleetHint('Lok ausgewählt: '+vehicleText(v)+' · DCC '+n)}
+  else{$('locoAddr').value='';selectAddress();setFleetHint('Für diese Lok ist keine gültige DCC-Adresse hinterlegt. Trage sie im Fahrzeugpark ein.')}
+ }
+};
+window.addEventListener('focus',()=>{loadFleet()});
+
+function address(){const n=Number($('locoAddr').value);return Number.isInteger(n)&&n>=1&&n<=9999?n:null}
+function connectedControls(){
+ armed=connected;
+ $('speed').disabled=!connected||!address();
+ $('stop').disabled=!connected;
+ $('f0').disabled=!connected||!address();
+ $('forward').disabled=!connected||!address();
+ $('reverse').disabled=!connected||!address();
+ $('locoAddr').disabled=false;
+ $('fleetSelect').disabled=false;
+ $('fleetRefresh').disabled=false;
+ $('dot').className='dot '+(connected?'ok':'bad');
+ $('connection').textContent=connected?'✓ z21 antwortet · Loksteuerung bereit':'Nicht mit z21 verbunden';
+}
+function selectAddress(){
+ const next=address();
+ if(sendTimer)clearTimeout(sendTimer);sendTimer=null;
+ if(activeAddress!==null&&activeAddress!==next&&connected&&(online||socket?.readyState===WebSocket.OPEN)){
+  if(online){onlineRequest('stop',{address:activeAddress,direction})}else try{socket.send(JSON.stringify({type:'loco_drive',address:activeAddress,speed:0,direction}))}catch(e){}
+  speed=0;display();
+ }
+ activeAddress=next;
+ connectedControls();
+ if(next&&connected)status('Lokadresse '+next+' ausgewählt · Fahrstufe '+speed);
+ else if(!next)status('Bitte eine gültige Lokadresse zwischen 1 und 9999 eintragen.');
+}
+$('locoAddr').addEventListener('change',selectAddress);
+$('locoAddr').addEventListener('input',()=>{
+ if(!address()&&activeAddress!==null)selectAddress();
+});
+function display(){
+ $('speed').value=speed;$('speedValue').textContent=speed;
+ $('forward').classList.toggle('selected',direction===1);
+ $('reverse').classList.toggle('selected',direction===0);
+ $('f0').textContent='💡 F0 · Licht '+(light?'EIN':'AUS');
+ $('f0').classList.toggle('on',light);
+}
+async function onlineRequest(action,extra={},unloading=false){
+ const addressNumber=address();
+ if(!addressNumber)return false;
+ try{
+  const response=await fetch('/api/manual-loco',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({action,address:addressNumber,direction,...extra}),
+   ...(unloading?{keepalive:true}:{})
+  });
+  if(!response.ok)throw Error('Cloud antwortet mit '+response.status);
+  const data=await response.json();if(!data.ok)throw Error(data.error||'Befehl abgelehnt');
+  return true;
+ }catch(e){status('Lokbefehl konnte nicht gesendet werden: '+e.message);return false}
+}
+function send(type,extra){
+ if(online){
+  if(!connected)return false;
+  const action=type==='loco_drive'?(extra.speed===0?'stop':'drive'):'light';
+  onlineRequest(action,type==='loco_drive'?{speed:extra.speed,direction:extra.direction}:{on:extra.on});
+  return true;
+ }
+ if(!socket||socket.readyState!==WebSocket.OPEN||!connected)return false;
+ if(activeAddress!==address())selectAddress();
+ if(!Number.isInteger(activeAddress))return false;
+ try{socket.send(JSON.stringify({type,address:activeAddress,...extra}));return true}
+ catch(e){status('Senden fehlgeschlagen: '+e.message);return false}
+}
+function setSpeed(next){
+ if(!connected||!address())return;
+ if(activeAddress!==address())selectAddress();
+ const value=Math.max(0,Math.min(126,Math.round(Number(next)||0)));
+ speed=value;display();
+ if(sendTimer)clearTimeout(sendTimer);
+ if(value===0){send('loco_drive',{speed:0,direction});status('STOPP an Lok '+activeAddress+' gesendet (nicht rückgemeldet)');return}
+ // Debounce drag, but always deliver final slider selection.
+ sendTimer=setTimeout(()=>{sendTimer=null;if(armed&&connected)send('loco_drive',{speed,direction})},90);
+}
+function stop(){
+ // Nur DCC-Lokfahrstufe 0 senden. Weder Gleisstrom noch Verbindung aendern.
+ if(sendTimer)clearTimeout(sendTimer);sendTimer=null;
+ speed=0;display();
+ if(connected)send('loco_drive',{speed:0,direction});
+ status('Lok '+(activeAddress||address())+': Fahrstufe 0 angefordert · z21-Verbindung bleibt bestehen (Stillstand nicht bestätigt)');
+}
+function release(){
+ if(sendTimer)clearTimeout(sendTimer);sendTimer=null;
+ if(connected&&activeAddress){speed=0;display();send('loco_drive',{speed:0,direction})}
+ armed=false;activeAddress=null;connectedControls();display();
+}
+let onlinePollBusy=false;
+async function connectOnline(){
+ if(disposed||onlinePollBusy)return;
+ onlinePollBusy=true;
+ try{
+  const response=await fetch('/api/manual-loco',{cache:'no-store'});
+  if(!response.ok)throw Error('Online-Verbindung HTTP '+response.status);
+  const data=await response.json(),st=data.status;
+  const ready=!!data.ok&&!!st?.connected&&Date.now()-Number(st.at||0)<360000;
+  if(connected!==ready){
+   connected=ready;
+   if(!ready){speed=0;display();}
+   else{activeAddress=address();armed=true;}
+   connectedControls();
+  }
+  $('bridgeHelp').textContent=ready?
+   'z21 automatisch verbunden. Fahrregler und Licht lassen sich direkt hier bedienen. Befehle werden über die PC-Brücke übertragen.':
+   'PC-Brücke nicht erreichbar. Starte Z21-PC-Starten.cmd und prüfe die Cloud-Kopplung.';
+  status(ready?'✓ z21 automatisch verbunden · '+(st.message||'Lokregler bereit'):
+   'Verbinde PC-Brücke … Falls der Regler deaktiviert bleibt: PC-Starter neu starten und Cloud-Kopplung prüfen.');
+ }catch(e){
+  connected=false;speed=0;display();connectedControls();
+  status('Online-PC-Brücke nicht erreichbar: '+e.message);
+ }finally{onlinePollBusy=false}
+}
+// Keep the currently selected drive command alive only while this tab
+// is visible. The bridge independently stops after 8 s without a command.
+let lastOnlineStatusPoll=0;
+setInterval(()=>{
+ if(!online||disposed)return;
+ const now=Date.now();
+ // Im Leerlauf KV-Reads sparen; in Fahrt den 2s-Heartbeat behalten,
+ // damit der unabhaengige 8s-Sicherheits-STOPP weiter funktioniert.
+ const interval=connected&&speed>0?2000:6000;
+ if(now-lastOnlineStatusPoll>=interval){lastOnlineStatusPoll=now;connectOnline();}
+ if(connected&&speed>0&&document.visibilityState==='visible')
+  onlineRequest('drive',{speed,direction});
+},2000);
+function connect(){
+ if(disposed)return;
+ if(online){connectOnline();return;}
+ if(!local){$('bridgeHelp').textContent='Die Lernfahrt nutzt bereits die Online-PC-Brücke. Der freie Lokregler ist damit noch nicht verbunden. Bis die gesicherte Live-Steuerung ergänzt ist, bleiben Fahrbefehle auf dieser Seite gesperrt.';$('connect').style.display='none';status('Online-Lokregler: PC-Brücke wird verbunden.');connectedControls();return}
+ if(socket&&socket.readyState===WebSocket.OPEN)return;
+ status('Verbindung zur z21 wird aufgebaut …');
+ try{
+  socket=new WebSocket(local.url+'?pin='+encodeURIComponent(local.pin));
+  socket.onopen=()=>{$('connect').style.display='none'};
+  socket.onmessage=event=>{
+   let m;try{m=JSON.parse(event.data)}catch(e){return}
+   if(m.type==='status'){
+    connected=!!m.connected;
+    if(!connected)release();
+    else{armed=true;activeAddress=address();speed=0;display()}
+    connectedControls();
+    status(connected?'✓ z21 verbunden. Lok auswählen und direkt fahren.':('Z21 nicht erreichbar: '+m.message));
+   }else if(m.type==='error')status('z21-Fehler: '+m.message);
+   else if(m.type==='loco_sent')status(m.message||'Lokbefehl an z21 gesendet (keine Endrückmeldung).');
+  };
+  socket.onclose=()=>{if(sendTimer)clearTimeout(sendTimer);sendTimer=null;connected=false;armed=false;activeAddress=null;speed=0;display();connectedControls();status('PC-Brücke getrennt. Falls die Lok gefahren ist: mit dem z21-Handregler anhalten! Automatischer Neuversuch …');$('connect').style.display='inline-block';if(local&&!disposed)setTimeout(connect,2500)};
+  socket.onerror=()=>{status('Verbindung fehlgeschlagen. PC und z21-WLAN prüfen.')};
+ }catch(e){status('Verbindung fehlgeschlagen: '+e.message)}
+}
+$('speed').oninput=e=>setSpeed(e.target.value);
+$('speed').onchange=e=>setSpeed(e.target.value);
+$('stop').onclick=stop;
+function changeDirection(next){
+ if(!connected||!address()||next===direction)return;
+ if(speed!==0){stop();status('Zuerst auf 0 gestellt. Fahrtrichtung jetzt umschalten.');return}
+ direction=next;display();
+ send('loco_drive',{speed:0,direction});status('Fahrtrichtung '+(direction?'Vorwärts':'Rückwärts')+' gewählt, Fahrstufe 0.');
+}
+$('forward').onclick=()=>changeDirection(1);
+$('reverse').onclick=()=>changeDirection(0);
+$('f0').onclick=()=>{if(!connected||!address())return;light=!light;display();send('loco_f0',{on:light})};
+$('connect').onclick=()=>{if(local)connect()};
+window.addEventListener('pagehide',()=>{if(connected&&activeAddress){if(online)onlineRequest('stop',{direction},true);else send('loco_drive',{speed:0,direction})}disposed=true;if(socket)socket.close()});
+window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&connected&&speed>0)stop()});
+connectedControls();display();loadFleet();connect();
+})();
+</script><script src="z21-global.js"></script></body></html>
