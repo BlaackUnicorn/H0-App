@@ -2,51 +2,81 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>H0 · ESTW-Editor</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#202326;color:#e4e6e8;font:14px Arial,sans-serif;color-scheme:dark}header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:#303438;border-bottom:1px solid #555}header strong{font-size:18px}header small{color:#c4c7ca}a,button,input,select{font:inherit;color:inherit;background:#393d41;border:1px solid #70757a;padding:9px;text-decoration:none;border-radius:3px}button{cursor:pointer}button.active{background:#21576c;border-color:#96d8f6}button:disabled{opacity:.5}button:focus-visible,a:focus-visible{outline:2px solid #a6e5ff}main{display:flex;min-height:70vh}aside{width:205px;flex:none;padding:10px;background:#292d30;border-right:1px solid #555}aside h2{font-size:13px;font-weight:normal;margin:6px 0 10px}#tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}#tools button{padding:5px;font-size:11px;min-height:70px}#tools svg{display:block;width:48px;height:40px;margin:auto;background:#080a0b}#viewport{flex:1;min-width:0;overflow:auto;max-height:75vh;background:#080a0b}#board{display:block;touch-action:pan-x pan-y;cursor:crosshair;background:#080a0b}footer{font-size:12px;color:#c5c9cc;justify-content:space-between}#message{color:#ffdc91}#props{display:grid;gap:6px;margin-top:12px}#props input{width:100%}#legend{display:flex;gap:12px;flex-wrap:wrap}#legend span:before{content:"";display:inline-block;width:18px;height:4px;margin-right:5px;vertical-align:middle;background:var(--c)}@media(max-width:700px){main{flex-direction:column}aside{width:100%;border-right:0}#tools{display:flex;overflow:auto}#tools button{min-width:83px}#props{grid-template-columns:1fr 1fr}#viewport{min-height:50vh;max-height:60vh}}
+
+:root{--bg:#111e1d;--panel:#1b2e2c;--border:#38524c;--txt:#e6f3ee;--soft:#a6c3b9}body{background:var(--bg);color:var(--txt);font:13px system-ui,Arial,sans-serif;height:100dvh;display:flex;flex-direction:column}header,nav,footer{background:#142422;border-color:var(--border)}a,button,input,select{background:#29423e;border:1px solid #47665f;border-radius:8px;color:var(--txt)}button.active{background:#397c68;border-color:#8bc9b4}main{flex:1;min-height:0}aside{width:308px;overflow:auto;background:var(--panel);padding:14px;border-color:var(--border)}aside h2{color:#a6cfc1;letter-spacing:1px;font-weight:800;font-size:11px}#tools{gap:7px}#tools button{min-height:92px;border-radius:8px;font-weight:600}#tools svg{width:55px;height:55px;background:#000;overflow:visible}#viewport{background:#000;max-height:none;min-height:0}#board{background:#000;overflow:visible}#props label{color:var(--soft)}#markerChoice{width:100%}#help{font-size:11px;line-height:1.5;color:var(--soft)}footer{min-height:36px}@media(max-width:950px){aside{width:245px}}@media(max-width:700px){main{flex-direction:row}aside{width: min(39vw,245px);padding:8px}#tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}#tools button{min-width:0;font-size:10px;padding:3px;min-height:70px}#tools svg{width:100%;max-width:48px;height:auto}#props{grid-template-columns:1fr}#viewport{max-height:none;min-height:0}nav{gap:4px;padding:6px}nav button{padding:6px;font-size:11px}} 
 </style></head><body>
-<header><a href="index.html">← Startseite</a><strong>ESTW · Lupenbild</strong><small>Entwicklungsstand 01 · Symbolentwurf / ausschließlich Simulation</small></header>
-<nav><button id="build" class="active">Baumodus</button><button id="test">Symboltest</button><button id="rotate">↻ 90°</button><button id="erase">Löschen</button><button id="undo">Rückgängig</button><label>Zoom <select id="zoom"><option value=".75">75 %</option><option value="1" selected>100 %</option><option value="1.5">150 %</option><option value="2">200 %</option></select></label><button id="save">Speichern</button><button id="export">JSON exportieren</button><label>Import <input id="import" type="file" accept=".json,application/json" style="max-width:180px"></label></nav>
-<main><aside id="sidebar"><h2>BAUSTEINE</h2><div id="tools"></div><div id="props"><label>Projektname<input id="name" maxlength="60" value="ESTW Entwurf"></label><label>Elementbezeichnung<input id="label" maxlength="20" placeholder="z. B. 101"></label></div><p id="help">Baustein wählen und in die schwarze Fläche tippen. Das Raster bleibt unsichtbar.</p></aside><div id="viewport"><svg id="board" xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" aria-label="ESTW Gleisbild"></svg></div></main>
-<footer><div id="legend"><span style="--c:#b9bdbd">Grundstellung</span><span style="--c:#ff3535">Belegt (Test)</span><span style="--c:#e4e4e4">gewählter Weichenzweig</span></div><div id="message" role="status">Bereit</div></footer>
+<header><a href="index.html">← Startseite</a><strong>ESTW · Lupenbild</strong><small>Entwicklungsstand 02 · Symbole nach Zeichnung / ausschließlich Simulation</small></header>
+<nav><button id="build" class="active">Baumodus</button><button id="test">Symboltest</button><button id="rotate">↻ 180°</button><button id="inspect">◉ Auswahlmodus</button><button id="rotateSelected">↻ Feld drehen</button><button id="erase">Löschen</button><button id="undo">Rückgängig</button><label>Zoom <select id="zoom"><option value=".75">75 %</option><option value="1" selected>100 %</option><option value="1.5">150 %</option><option value="2">200 %</option></select></label><button id="save">Speichern</button><button id="export">JSON exportieren</button><label>Import <input id="import" type="file" accept=".json,application/json" style="max-width:180px"></label></nav>
+<main><aside id="sidebar"><h2>BAUSTEINE</h2><div id="tools"></div><div id="props"><label>Projektname<input id="name" maxlength="60" value="ESTW Entwurf"></label><label>Elementbezeichnung<input id="label" maxlength="20" placeholder="z. B. 101"></label></div><label>Hauptsignal-Zusatz<select id="markerChoice"><option value="L">Weißes L</option><option value="line">Gelber Strich</option></select></label><p id="help">Baustein wählen und in die schwarze Fläche tippen. Das Raster bleibt unsichtbar.</p></aside><div id="viewport"><svg id="board" xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" aria-label="ESTW Gleisbild"></svg></div></main>
+<footer><div id="legend"><span style="--c:#e2d600">Frei</span><span style="--c:#00d549">Zugfahrstraße</span><span style="--c:#ff2525">Belegt</span><span style="--c:#2855ff">Rangierfahrstraße</span></div><div id="message" role="status">Bereit</div></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',CELL=40,COLS=40,ROWS=20,KEY='h0.estw.prototype.v1';
-const types={straight:'Gleis gerade',diagonal:'Gleis diagonal',curve:'Übergang',left:'Weiche links',right:'Weiche rechts',cross:'Kreuzung',end:'Gleisende',main:'Hauptsignal',distant:'Vorsignal',shunt:'Sperrsignal',number:'Zugnummer',platform:'Bahnsteig'};
-let tiles={},history=[],states={},selected='straight',rotation=0,mode='build',erasing=false;
+const types={straight:'A1 · Gleis frei',route:'A2 · Zugfahrstraße',occupied:'A3 · Belegt',shuntRoute:'A4 · Rangierfahrstraße',left:'B1 · Weiche links gerade',leftBranch:'B2 · Weiche links abzweigend',right:'Weiche rechts gerade',rightBranch:'Weiche rechts abzweigend',multi:'C1 · Mehrabschnittsignal',distant:'C2 · Vorsignal',main:'C3 · Hauptsignal',shunt:'C4 · Sperrsignal Halt',shuntGo:'C5 · Sperrsignal Fahrt',shuntTarget:'D1 · Rangierziel',targetLeft:'D2 · Zugziel links',targetRight:'D3 · Zugziel rechts',marker:'D4 · L-Zeichen',curve:'Kurve unten–rechts',curveLeft:'Kurve unten–links',diagonal:'Diagonal (Altbestand)',cross:'Kreuzung (Altbestand)',end:'Gleisende',number:'Zugnummer',platform:'Bahnsteig'};
+let inspecting=false,selectedKey=null;let tiles={},history=[],states={},selected='straight',rotation=0,mode='build',erasing=false;
 function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(parent)parent.append(e);return e}
 function symbol(parent,t,state={},preview=false){
- const group=el('g',{transform:'rotate('+t.rot+' 20 20)'},parent),base=state.occupied?'#ff3535':'#b9bdbd',bright=state.occupied?'#ff3535':'#eeeeee';
- const line=(d,c=base,w=3)=>el('path',{d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'butt','stroke-linejoin':'round'},group);
- const text=(x,y,v,c='#d8d8d8',size=9)=>{const a=el('text',{x,y,fill:c,'font-size':size,'font-family':'Arial, sans-serif','text-anchor':'middle'},group);a.textContent=v};
- const lamp=(x,y,c)=>el('circle',{cx:x,cy:y,r:3.2,fill:c},group);
- switch(t.type){
- case 'straight':line('M0 20 H40');break;
- case 'diagonal':line('M0 40 L40 0');break;
- case 'curve':line('M0 20 H20 L40 0');break;
- case 'left':case 'right':{const y=t.type==='left'?0:40;line('M0 20 H40','#646869');line('M0 20 H20 L40 '+y,'#646869');line(state.diverge?'M0 20 H20 L40 '+y:'M0 20 H40',bright);break}
- case 'cross':line('M0 0 L40 40 M0 40 L40 0');break;
- case 'end':line('M0 20 H30 M30 12 V28');break;
- case 'main':case 'distant':case 'shunt':
- line('M0 20 H40');line('M13 20 V10 H22','#b9bdbd',1.5);
- el('rect',{x:21,y:4,width:15,height:12,fill:'#090b0c',stroke:'#c2c6c7','stroke-width':1},group);
- if(t.type==='main'){lamp(25,10,state.proceed?'#262a2b':'#ff3434');lamp(32,10,state.proceed?'#30ed67':'#262a2b')}
- if(t.type==='distant'){lamp(25,10,state.proceed?'#30ed67':'#ffe34a');lamp(32,10,state.proceed?'#30ed67':'#ffe34a')}
- if(t.type==='shunt'){lamp(25,10,state.proceed?'#fff':'#ff3434');lamp(32,10,state.proceed?'#fff':'#ff3434')}break;
- case 'number':el('rect',{x:1,y:10,width:38,height:18,fill:'#090b0c',stroke:'#a4a8aa'},group);text(20,23,t.label||'12345','#c8ebf2',10);break;
- case 'platform':line('M0 20 H40');el('rect',{x:0,y:28,width:40,height:6,fill:'#74797d'},group);break;
+ const Y='#e2d600',G='#00d549',R='#ff2525',B='#2855ff',W='#eeeeee';
+ const group=el('g',{transform:'rotate('+t.rot+' 20 20)'},parent);
+ const line=(d,c=Y,w=.9,p=group)=>el('path',{d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'butt','stroke-linejoin':'miter'},p);
+ const shape=(d,c,p=group)=>el('path',{d,fill:c},p);
+ const text=(x,y,v,c=W,size=5.5,p=parent,anchor='middle')=>{const a=el('text',{x,y,fill:c,'font-size':size,'font-family':'Arial, sans-serif','text-anchor':anchor},p);a.textContent=v};
+ const kind=t.type, colors=[Y,G,R,B], baseIndex=kind==='route'?1:kind==='occupied'?2:kind==='shuntRoute'?3:0;
+ const trackColor=colors[state.track??baseIndex]||Y;
+ const mark=(kind)=>{if(kind==='L')line('M0 20 H18 M23 20 H40 M18 17 V20 H21',W,1,parent);else line('M18 20 V16',Y,1,parent)};
+ const fullTrack=()=>line('M0 20 H40',trackColor,1,parent);
+ switch(kind){
+ case 'straight':case 'route':case 'occupied':case 'shuntRoute':fullTrack();break;
+ case 'curve':line('M20 40 V30 L30 20 H40',trackColor);break;
+ case 'curveLeft':line('M20 40 V30 L10 20 H0',trackColor);break;
+ case 'diagonal':line('M0 40 L40 0',trackColor);break;
+ case 'cross':line('M0 0 L40 40 M0 40 L40 0',trackColor);break;
+ case 'end':line('M0 20 H30 M30 15 V25',trackColor);break;
+ case 'left':case 'leftBranch':case 'right':case 'rightBranch':{
+ const y=kind.startsWith('left')?0:40, div=state.diverge??kind.endsWith('Branch');
+ line('M0 20 H6',W);line('M9 20 H40',div?W:trackColor);
+ line('M9 18 L21 '+(y===0?0:40),div?trackColor:W);
+ line('M18 '+y+' H24',W,1);
+ line('M39 20 V'+(y===0?16:24),div?W:trackColor);
+ break}
+ case 'multi':case 'main':case 'distant':case 'shunt':case 'shuntGo':{
+ const distant=kind==='distant',shunt=kind==='shunt'||kind==='shuntGo';
+ const aspect=state.aspect??(kind==='shuntGo'?1:0);
+ const c=distant?(aspect?G:Y):kind==='multi'?[R,Y,G][aspect]:aspect?(shunt?W:G):R;
+ if(!distant&&!shunt&&(t.marker??'L')==='L'){
+ line('M0 20 H18 M23 20 H40',trackColor,1,parent);
+ line('M18 17 V20 H21',W,1,parent);
+ }else{fullTrack();if(!distant)line('M18 20 V16',Y,1,parent)}
+ const stem=shunt?R:c;
+ line('M13 26 V29 M13 27.5 H22',stem,1);
+ if(shunt)el('rect',{x:21,y:26,width:3.6,height:3.6,fill:c},group);
+ else if(distant)shape('M20 26 H24 Q26 27.8 24 29.6 H20 Z',c);
+ else if(kind==='multi')el('ellipse',{cx:23,cy:27.5,rx:4,ry:1.6,fill:c},group);
+ else shape('M20 25.9 H24 Q28 25.9 28 27.5 Q28 29.1 24 29.1 H20 Z',c);
+ if(!distant&&(t.label||preview))text(t.rot===180?29:11,t.rot===180?14:29,t.label||(shunt?'R1':'A'),R,5.5,parent,t.rot===180?'start':'end');
+ break}
+ case 'marker':case 'shuntTarget':
+ line('M0 20 H18 M23 20 H40',trackColor,1,parent);line('M18 17 V20 H21',W,1,parent);
+ if(kind==='shuntTarget')shape(t.rot===180?'M17 11 L21.5 13.6 L17 16.2 Z':'M21.5 11 L17 13.6 L21.5 16.2 Z',B,parent);break;
+ case 'targetLeft':case 'targetRight':{
+ const right=(kind==='targetRight')!==(t.rot===180);line('M0 20 H17 M23 20 H40',trackColor,1,parent);
+ shape(right?'M18 17.5 L22.5 20 L18 22.5 Z':'M22 17.5 L17.5 20 L22 22.5 Z',Y,parent);break}
+ case 'number':el('rect',{x:1,y:10,width:38,height:18,fill:'#000',stroke:'#a4a8aa'},group);text(20,23,t.label||'12345',W,8);break;
+ case 'platform':fullTrack();el('rect',{x:0,y:28,width:40,height:4,fill:'#74797d'},group);break;
  }
- if(t.label&&t.type!=='number'&&!preview){const a=el('text',{x:20,y:35,fill:'#c8cdcf','font-size':9,'text-anchor':'middle'},parent);a.textContent=t.label}
+ if(t.label&&!['number','multi','main','distant','shunt','shuntGo'].includes(kind)&&!preview)text(20,36,t.label,W,5.5);
 }
 function status(s){$('message').textContent=s}
 function snapshot(){history.push(JSON.stringify(tiles));if(history.length>60)history.shift();$('undo').disabled=!history.length}
-function render(){const b=$('board');b.replaceChildren();for(const [key,t] of Object.entries(tiles)){const [x,y]=key.split(',').map(Number);symbol(el('g',{transform:'translate('+x*CELL+' '+y*CELL+')'},b),t,states[key])} }
-function controls(){for(const b of $('tools').children)b.classList.toggle('active',b.dataset.type===selected&&!erasing&&mode==='build');$('erase').classList.toggle('active',erasing);$('build').classList.toggle('active',mode==='build');$('test').classList.toggle('active',mode==='test');$('rotate').disabled=mode!=='build';$('erase').disabled=mode!=='build';$('help').textContent=mode==='build'?'Baustein wählen und in die schwarze Fläche tippen. Drehen gilt für den nächsten Baustein.':'Symboltest: Weichen umstellen, Signalbilder wechseln, Gleise rot ausleuchten. Keine Fahrstraßen- oder Hardwarefreigabe.'}
+function render(){const b=$('board');b.replaceChildren();for(const [key,t] of Object.entries(tiles)){const [x,y]=key.split(',').map(Number);const g=el('g',{transform:'translate('+x*CELL+' '+y*CELL+')'},b);symbol(g,t,states[key]);if(inspecting&&key===selectedKey)el('rect',{x:1,y:1,width:38,height:38,fill:'none',stroke:'#a6e2c0','stroke-dasharray':'2 2'},g)} }
+function controls(){$('inspect').classList.toggle('active',inspecting);$('rotateSelected').disabled=mode!=='build';$('inspect').disabled=mode!=='build';for(const b of $('tools').children)b.classList.toggle('active',b.dataset.type===selected&&!erasing&&mode==='build');$('erase').classList.toggle('active',erasing);$('build').classList.toggle('active',mode==='build');$('test').classList.toggle('active',mode==='test');$('rotate').disabled=mode!=='build';$('erase').disabled=mode!=='build';$('help').textContent=mode==='build'?'Baustein wählen und in die schwarze Fläche tippen. Drehen gilt für den nächsten Baustein.':'Symboltest: Weichen umstellen, Signalbilder wechseln, Gleisfarben durchschalten. Keine Fahrstraßen- oder Hardwarefreigabe.'}
 function payload(){return {format:'h0-estw-draft',version:1,name:$('name').value,tiles}}
-function validate(p){if(!p||p.format!=='h0-estw-draft'||p.version!==1||typeof p.name!=='string'||p.name.length>60||!p.tiles||typeof p.tiles!=='object'||Array.isArray(p.tiles))throw Error('Ungültiger ESTW-Entwurf');const out={};for(const [k,t] of Object.entries(p.tiles)){if(!/^\d{1,2},\d{1,2}$/.test(k))throw Error('Ungültige Position');const [x,y]=k.split(',').map(Number);if(x>=COLS||y>=ROWS||k!==x+','+y||!t||!Object.hasOwn(types,t.type)||![0,90,180,270].includes(t.rot)||typeof t.label!=='string'||t.label.length>20)throw Error('Ungültiger Baustein');out[k]={type:t.type,rot:t.rot,label:t.label}}return {name:p.name,tiles:out}}
+function validate(p){if(!p||p.format!=='h0-estw-draft'||p.version!==1||typeof p.name!=='string'||p.name.length>60||!p.tiles||typeof p.tiles!=='object'||Array.isArray(p.tiles))throw Error('Ungültiger ESTW-Entwurf');const out={};for(const [k,t] of Object.entries(p.tiles)){if(!/^\d{1,2},\d{1,2}$/.test(k))throw Error('Ungültige Position');const [x,y]=k.split(',').map(Number);if(x>=COLS||y>=ROWS||k!==x+','+y||!t||!Object.hasOwn(types,t.type)||![0,90,180,270].includes(t.rot)||typeof t.label!=='string'||t.label.length>20)throw Error('Ungültiger Baustein');out[k]={type:t.type,rot:t.rot,label:t.label,marker:t.marker==='line'?'line':'L'}}return {name:p.name,tiles:out}}
 function load(p){const v=validate(p);tiles=v.tiles;$('name').value=v.name;states={};history=[];$('undo').disabled=true;render()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(payload()));status('Entwurf lokal in diesem Browser gespeichert')}catch(e){status('Speichern fehlgeschlagen: JSON exportieren')}}
-for(const [type,title] of Object.entries(types)){const b=document.createElement('button');b.dataset.type=type;b.title=title;const s=el('svg',{viewBox:'0 0 40 40'},b);symbol(s,{type,rot:0,label:''},{},true);b.append(document.createTextNode(title));b.onclick=()=>{selected=type;mode='build';erasing=false;controls()};$('tools').append(b)}
-$('board').addEventListener('click',e=>{const r=$('board').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*COLS/r.width),y=Math.floor((e.clientY-r.top)*ROWS/r.height);if(x<0||x>=COLS||y<0||y>=ROWS)return;const k=x+','+y,t=tiles[k];if(mode==='test'){if(!t)return;const st=states[k]||(states[k]={});if(t.type==='left'||t.type==='right')st.diverge=!st.diverge;else if(['main','distant','shunt'].includes(t.type))st.proceed=!st.proceed;else st.occupied=!st.occupied;render();return}if(erasing&&!t)return;snapshot();if(erasing)delete tiles[k];else tiles[k]={type:selected,rot:rotation,label:$('label').value};delete states[k];render();save()});
-$('build').onclick=()=>{mode='build';states={};render();controls()};$('test').onclick=()=>{mode='test';erasing=false;controls()};$('rotate').onclick=()=>{rotation=(rotation+90)%360;status('Drehung: '+rotation+'°')};$('erase').onclick=()=>{erasing=!erasing;controls()};$('undo').onclick=()=>{if(history.length){tiles=JSON.parse(history.pop());states={};render();save();$('undo').disabled=!history.length}};$('zoom').onchange=()=>{const z=Number($('zoom').value);$('board').setAttribute('width',1600*z);$('board').setAttribute('height',800*z)};$('save').onclick=save;$('name').onchange=save;
+for(const [type,title] of Object.entries(types)){const b=document.createElement('button');b.dataset.type=type;b.title=title;const s=el('svg',{viewBox:'0 0 40 40'},b);symbol(s,{type,rot:0,label:''},{},true);b.append(document.createTextNode(title));b.onclick=()=>{selected=type;mode='build';erasing=false;inspecting=false;selectedKey=null;controls()};$('tools').append(b)}
+$('board').addEventListener('click',e=>{const r=$('board').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*COLS/r.width),y=Math.floor((e.clientY-r.top)*ROWS/r.height);if(x<0||x>=COLS||y<0||y>=ROWS)return;const k=x+','+y,t=tiles[k];if(mode==='test'){if(!t)return;const st=states[k]||(states[k]={});if(['left','right','leftBranch','rightBranch'].includes(t.type))st.diverge=!(st.diverge??t.type.endsWith('Branch'));else if(['multi','main','distant','shunt','shuntGo'].includes(t.type))st.aspect=((st.aspect??(t.type==='shuntGo'?1:0))+1)%(t.type==='multi'?3:2);else st.track=((st.track??({route:1,occupied:2,shuntRoute:3}[t.type]||0))+1)%4;render();return}if(inspecting){selectedKey=t?k:null;if(t){$('label').value=t.label;$('markerChoice').value=t.marker||'L';status('Feld '+k+' ausgewählt')}render();return}if(erasing&&!t)return;snapshot();if(erasing)delete tiles[k];else tiles[k]={type:selected,rot:rotation,label:$('label').value,marker:$('markerChoice').value};delete states[k];render();save()});
+$('inspect').onclick=()=>{inspecting=!inspecting;erasing=false;controls()};$('rotateSelected').onclick=()=>{if(mode==='build'&&selectedKey&&tiles[selectedKey]){snapshot();tiles[selectedKey].rot=(tiles[selectedKey].rot+180)%360;render();save()}};$('label').onchange=$('markerChoice').onchange=()=>{if(mode==='build'&&inspecting&&selectedKey&&tiles[selectedKey]){snapshot();tiles[selectedKey].label=$('label').value;tiles[selectedKey].marker=$('markerChoice').value;render();save()}};$('build').onclick=()=>{mode='build';inspecting=false;selectedKey=null;states={};render();controls()};$('test').onclick=()=>{mode='test';erasing=false;inspecting=false;selectedKey=null;controls()};$('rotate').onclick=()=>{rotation=(rotation+180)%360;status('Drehung: '+rotation+'°')};$('erase').onclick=()=>{erasing=!erasing;inspecting=false;selectedKey=null;controls()};$('undo').onclick=()=>{if(history.length){tiles=JSON.parse(history.pop());states={};render();save();$('undo').disabled=!history.length}};$('zoom').onchange=()=>{const z=Number($('zoom').value);$('board').setAttribute('width',1600*z);$('board').setAttribute('height',800*z)};$('save').onclick=save;$('name').onchange=save;
 $('export').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(payload(),null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='estw-entwurf.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 $('import').onchange=async()=>{const f=$('import').files[0];if(!f)return;try{if(f.size>1000000)throw Error('Datei zu groß');const p=JSON.parse(await f.text());validate(p);if(Object.keys(tiles).length&&!confirm('Aktuellen Entwurf durch Import ersetzen?'))return;load(p);save()}catch(e){status(e.message)}finally{$('import').value=''}};
 try{const old=localStorage.getItem(KEY);if(old)load(JSON.parse(old));else render()}catch(e){status('Gespeicherter Entwurf konnte nicht gelesen werden; bitte sichern.')}$('undo').disabled=true;controls();
