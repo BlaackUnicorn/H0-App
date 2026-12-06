@@ -62,7 +62,7 @@ main{overflow:auto;min-width:0;padding:24px;background:#10201e}
 </aside><main><div class="toolbar"><div><h2>Vereinfachter Gesamtgleisplan</h2><p>Automatisch aus deinen WSSB-Stellwerken erzeugt. Nur Anzeige – hier lassen sich keine Fahrstraßen oder Signale bedienen.</p></div><span class="status" id="refreshState">Pläne werden geladen</span></div>
 <div class="legend"><span class="key"><i class="rail"></i>Gleis / Weiche</span><span class="key"><i style="background:var(--red)"></i>Signal Halt</span><span class="key"><i style="background:var(--green)"></i>Signal Fahrt</span><span class="key"><i style="background:var(--yellow)"></i>Halt erwarten</span><span class="key"><i style="background:#fffefa;border:1px solid #53605a"></i>Rangierfahrt</span><span class="key"><i style="background:#fffefa;border:1px dashed #53605a"></i>Zs blinkt weiß</span><span class="key"><i style="background:#879493"></i>Status unbekannt</span><span class="key"><i style="background:#326fc1"></i>Zug / Lok</span></div>
 <div class="connectionlist" id="connectionsLegend" aria-live="polite"></div>
-<div class="sheet" id="sheet"><div class="empty">Gleisbilder werden geladen …</div></div>
+<section id="freightMonitor" hidden style="margin:22px 0;border:1px solid #426558;border-radius:12px;background:#172c29;padding:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font-size:18px">Frachtbriefe · Transportstatus</h2><a href="fahrplan.html?view=fracht" style="color:#9aefbf">Alle Frachtbriefe öffnen →</a></div><p id="freightMonitorState" role="status" class="status">Lade Transportmeldungen …</p><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:540px"><thead><tr style="text-align:left;color:#a9c5b9"><th>Frachtbrief / Zug</th><th>Von → Nach</th><th>Wagen / Ladegut</th><th>Status</th><th>Letzte Meldung</th></tr></thead><tbody id="freightMonitorRows"></tbody></table></div></section><div class="sheet" id="sheet"><div class="empty">Gleisbilder werden geladen …</div></div>
 <p class="bottomnote">Live-Signalstellungen, Fahrstraßen und simulierte Zugpositionen kommen von geöffneten Stellwerken im selben Browserprofil. Bei geschlossenen Stellwerken bleiben Gleisplan, zugewiesene DCC-Loks und gespeicherte Meldungen sichtbar; eine tatsächliche Lokposition lässt sich ohne Rückmelderdaten nicht ermitteln. Grau bedeutet „kein verlässlicher Live-Status“.</p>
 </main></div>
 <script>
@@ -491,4 +491,13 @@ setInterval(()=>{
 hello();refresh();
 })();
 </script>
-</body></html>
+<script>
+(()=>{'use strict';
+if(window.H0_READ_ONLY===true)return;
+const panel=document.getElementById('freightMonitor'),body=document.getElementById('freightMonitorRows'),state=document.getElementById('freightMonitorState');
+panel.hidden=false;let pending=false,revision=undefined;
+function render(records){body.replaceChildren();for(const r of [...records].sort((a,b)=>(b.statusAt||0)-(a.statusAt||0))){const tr=body.insertRow(),td=tr.insertCell(),a=document.createElement('a');a.href='fahrplan.html?view=fracht&brief='+encodeURIComponent(r.id);a.textContent=r.id+(r.train?' · Zug '+r.train:'');a.style.color='#9aefbf';td.append(a);for(const v of [r.from+' → '+r.to,r.count+' × '+(r.wagon||'Wagen')+' · '+(r.cargo||r.loading),r.status,r.statusAt?new Date(r.statusAt).toLocaleString('de-DE'):'—']){const c=tr.insertCell();c.textContent=v;c.style.padding='9px 5px';c.style.borderBottom='1px solid #34534b';if(v===r.status){c.style.fontWeight='800';c.style.color=r.status==='Unterwegs'?'#ffcb73':r.status==='Erledigt'?'#9aefbf':'#eaf7ed'}}td.style.padding='9px 5px';td.style.borderBottom='1px solid #34534b'}if(!records.length){const td=body.insertRow().insertCell();td.colSpan=5;td.textContent='Keine Frachtbriefe vorhanden.'}}
+async function refresh(){if(pending)return;pending=true;try{const r=await fetch(new URL('api/cloud/data?kind=freight',document.baseURI),{cache:'no-store'});const d=await r.json();if(!r.ok||!d.ok||d.exists&&!Array.isArray(d.data?.records))throw Error('Daten nicht erreichbar');if(revision!==d.revision){render(d.data?.records||[]);revision=d.revision}state.textContent=(window.H0_OFFLINE_APP?'Nur dieses Gerät':'Live am Anlagen-PC')+' · zuletzt geprüft '+new Date().toLocaleTimeString('de-DE');}catch(e){state.textContent='Keine aktuelle Verbindung – angezeigter Stand möglicherweise veraltet.'}finally{pending=false}}
+refresh();setInterval(refresh,2000);window.addEventListener('focus',refresh);
+})();
+</script></body></html>
