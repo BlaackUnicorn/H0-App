@@ -22,18 +22,27 @@ async function installDoc(k,v){
  try{await new Promise((resolve,reject)=>{const tx=db.transaction('documents','readwrite');tx.objectStore('documents').put({key:docKey(k),data:v,revision:crypto.randomUUID(),serverRevision:null,dirty:true});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
  catch(e){if(old===null)localStorage.removeItem(k);else localStorage.setItem(k,old);throw e;}
 }
-const statuses=["Offen","Bereitgestellt","Unterwegs","Angekommen","Erledigt","Storniert"],loads=["Beladen","Leer"],keys=["sender","recipient","from","originTrack","to","destinationTrack","wagon","count","cargo","loading","date","time","train","purpose","status","note"];
+const statuses=["Offen","Bereitgestellt","Unterwegs","Angekommen","Erledigt","Storniert","Wartet auf Übergabe","Übernahme bereit","Übernommen","Übergeben"],loads=["Beladen","Leer"],keys=["sender","recipient","from","originTrack","to","destinationTrack","wagon","count","cargo","loading","date","time","train","purpose","status","note"];
 function validateRecord(r){
  if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||!/^[-a-zA-Z0-9]{1,60}$/.test(r.id))throw Error('Ungültige Auftragsnummer');
  for(const k of keys)if(typeof r[k]!=='string'||r[k].length>(k==='note'?500:120))throw Error('Ungültiges Feld: '+k);
  if(!r.from.trim()||!r.to.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!/^\d{1,3}$/.test(r.count)||Number(r.count)<1||!statuses.includes(r.status)||!loads.includes(r.loading)||r.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time))throw Error('Bahnhöfe, Datum, Anzahl und Status prüfen.');
  if(r.loading==='Beladen'&&!r.cargo.trim())throw Error('Bei beladenen Wagen bitte das Ladegut eintragen.');
+ for(const k of ["assignee","prevId","parkedTrack","pickupTrack"])if(r[k]!==undefined&&(typeof r[k]!=="string"||r[k].length>120))throw Error("Ungültiges Feld: "+k);
  if(r.statusAt!==undefined&&(!Number.isSafeInteger(r.statusAt)||r.statusAt<0||r.statusAt>8640000000000000))throw Error('Ungültiger Statuszeitpunkt');
  return r;
 }
 function validateDocument(d){
  if(!d||d.format!=='h0-frachtbriefe'||d.version!==1||!Array.isArray(d.records)||d.records.length>500)throw Error('Ungültige Frachtbriefliste');
- const ids=new Set();for(const r of d.records){validateRecord(r);if(ids.has(r.id))throw Error('Doppelte Auftragsnummer');ids.add(r.id)}return d;
+ const ids=new Map(),children=new Map();for(const r of d.records){validateRecord(r);if(ids.has(r.id))throw Error('Doppelte Auftragsnummer');ids.set(r.id,r);if(r.prevId){if(children.has(r.prevId))throw Error('Mehrere Folgeaufträge');children.set(r.prevId,r)}}
+ for(const r of d.records){
+  const prev=r.prevId?ids.get(r.prevId):null,child=children.get(r.id);
+  if(r.prevId&&(!prev||prev.to!==r.from||['wagon','count','cargo','loading'].some(k=>prev[k]!==r[k])))throw Error('Ungültige Transportkette');
+  if(prev){if(!['Wartet auf Übergabe','Übernahme bereit','Übernommen','Unterwegs','Angekommen','Übergeben','Erledigt'].includes(r.status))throw Error('Ungültiger Folgestatus');if((prev.status==='Übergeben')!==(r.status!=='Wartet auf Übergabe'))throw Error('Übergabe noch nicht bestätigt');if(prev.status==='Übergeben'&&(!prev.parkedTrack?.trim()||r.pickupTrack!==prev.parkedTrack))throw Error('Abholgleis stimmt nicht');}
+  else if(['Wartet auf Übergabe','Übernahme bereit','Übernommen'].includes(r.status))throw Error('Vorgänger fehlt');
+  if(child&&['Erledigt','Storniert'].includes(r.status)||!child&&r.status==='Übergeben'||r.status==='Übergeben'&&!r.parkedTrack?.trim())throw Error('Ungültiger Kettenabschluss');
+  const seen=new Set([r.id]);let node=prev;while(node){if(seen.has(node.id))throw Error('Zyklische Transportkette');seen.add(node.id);node=node.prevId?ids.get(node.prevId):null;}
+ }return d;
 }
 
 
