@@ -35,7 +35,7 @@
   const p=u.pathname.startsWith(root.pathname)?'/'+u.pathname.slice(root.pathname.length):u.pathname,method=(opts.method||input?.method||'GET').toUpperCase();
   if(p==='/api/cloud/data'){
    const kind=u.searchParams.get('kind'),ident=(u.searchParams.get('id')||'').trim().toLowerCase();
-   const key=kind==='station'&&ident?'station:'+ident:['directory','fleet'].includes(kind)?kind+':main':null;
+   const key=kind==='station'&&ident?'station:'+ident:['directory','fleet','freight'].includes(kind)?kind+':main':null;
    if(!key)return reply({ok:false,error:'Unbekannter Dokumenttyp'},400);
    if(!['GET','PUT'].includes(method))return reply({ok:false},405);
    try{return await documentRequest(key,method,method==='PUT'?JSON.parse(opts.body):null)}catch(e){return reply({ok:false,error:String(e)},500)}
