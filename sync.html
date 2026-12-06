@@ -5,31 +5,46 @@ const prefix='h0.betriebsfeld.wssb.station.';
 const revisionKey='h0.exchange.serverRevisions.v1';
 function revisions(){try{return JSON.parse(localStorage.getItem(revisionKey)||'{}')||{}}catch{return {}}}
 function recordRevision(k,rev){const all=revisions();if(typeof rev==='string'&&rev)all[k]=rev;else delete all[k];localStorage.setItem(revisionKey,JSON.stringify(all));}
-const allowed=k=>k==='h0.fahrplan.v1'||k==='h0.fahrzeugpark.v1'||k.startsWith(prefix);
+const allowed=k=>k==='h0.fahrplan.v1'||k==='h0.fahrzeugpark.v1'||k==='h0.frachtbriefe.v1'||k.startsWith(prefix);
 function read(){
  const entries={};
- for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(allowed(k)){try{entries[k]=JSON.parse(localStorage.getItem(k))}catch{}}}
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(allowed(k)&&k!=='h0.frachtbriefe.v1'){try{entries[k]=JSON.parse(localStorage.getItem(k))}catch{}}}
  return entries;
 }
-function docKey(k){return k==='h0.fahrplan.v1'?'directory:main':k==='h0.fahrzeugpark.v1'?'fleet:main':'station:'+k.slice(prefix.length);}
+function docKey(k){return k==='h0.fahrplan.v1'?'directory:main':k==='h0.fahrzeugpark.v1'?'fleet:main':k==='h0.frachtbriefe.v1'?'freight:main':'station:'+k.slice(prefix.length);}
 async function storedDocs(){
  const db=await window.H0Offline.database;
  return new Promise((resolve,reject)=>{const req=db.transaction('documents').objectStore('documents').getAll();req.onsuccess=()=>resolve(new Map(req.result.map(d=>[d.key,d])));req.onerror=()=>reject(req.error);});
 }
 async function installDoc(k,v){
  const db=await window.H0Offline.database, old=localStorage.getItem(k);
- localStorage.setItem(k,JSON.stringify(v));
+ if(k!=='h0.frachtbriefe.v1')localStorage.setItem(k,JSON.stringify(v));
  try{await new Promise((resolve,reject)=>{const tx=db.transaction('documents','readwrite');tx.objectStore('documents').put({key:docKey(k),data:v,revision:crypto.randomUUID(),serverRevision:null,dirty:true});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
  catch(e){if(old===null)localStorage.removeItem(k);else localStorage.setItem(k,old);throw e;}
 }
+const statuses=["Offen","Bereitgestellt","Unterwegs","Angekommen","Erledigt","Storniert"],loads=["Beladen","Leer"],keys=["sender","recipient","from","originTrack","to","destinationTrack","wagon","count","cargo","loading","date","time","train","purpose","status","note"];
+function validateRecord(r){
+ if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||!/^[-a-zA-Z0-9]{1,60}$/.test(r.id))throw Error('Ungültige Auftragsnummer');
+ for(const k of keys)if(typeof r[k]!=='string'||r[k].length>(k==='note'?500:120))throw Error('Ungültiges Feld: '+k);
+ if(!r.from.trim()||!r.to.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!/^\d{1,3}$/.test(r.count)||Number(r.count)<1||!statuses.includes(r.status)||!loads.includes(r.loading)||r.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time))throw Error('Bahnhöfe, Datum, Anzahl und Status prüfen.');
+ if(r.loading==='Beladen'&&!r.cargo.trim())throw Error('Bei beladenen Wagen bitte das Ladegut eintragen.');
+ return r;
+}
+function validateDocument(d){
+ if(!d||d.format!=='h0-frachtbriefe'||d.version!==1||!Array.isArray(d.records)||d.records.length>500)throw Error('Ungültige Frachtbriefliste');
+ const ids=new Set();for(const r of d.records){validateRecord(r);if(ids.has(r.id))throw Error('Doppelte Auftragsnummer');ids.add(r.id)}return d;
+}
+
+
 function valid(k,v){
  if(!v||typeof v!=='object')return false;
  if(k==='h0.fahrplan.v1')return Array.isArray(v.stations)&&Array.isArray(v.trips);
+ if(k==='h0.frachtbriefe.v1'){try{validateDocument(v);return true}catch{return false}}
  if(k==='h0.fahrzeugpark.v1')return ['inventory','catalog','draft','trains'].every(x=>Array.isArray(v[x]));
  return k.startsWith(prefix)&&v.format==='h0-betriebsfeld-layout'&&(v.schemaVersion===1||v.version===1)&&Number.isInteger(v.cols)&&Number.isInteger(v.rows)&&v.cols>=8&&v.cols<=120&&v.rows>=5&&v.rows<=60&&Array.isArray(v.tiles)&&v.tiles.length===v.cols*v.rows;
 }
 document.getElementById('export').onclick=async()=>{
- const entries=read();try{const docs=await storedDocs();for(const [key,d] of docs){const k=key==='directory:main'?'h0.fahrplan.v1':key==='fleet:main'?'h0.fahrzeugpark.v1':key.startsWith('station:')?prefix+key.slice(8):null;if(k&&!(k in entries)&&valid(k,d.data))entries[k]=d.data;}}catch(e){status.textContent='IndexedDB nicht lesbar; Export abgebrochen: '+e.message;return;}const url=URL.createObjectURL(new Blob([JSON.stringify({format:'h0-device-backup',version:1,entries,serverRevisions:Object.fromEntries(Object.entries(revisions()).filter(([k])=>Object.hasOwn(entries,k)))},null,2)],{type:'application/json'}));
+ const entries=read();try{const docs=await storedDocs();for(const [key,d] of docs){const k=key==='directory:main'?'h0.fahrplan.v1':key==='fleet:main'?'h0.fahrzeugpark.v1':key==='freight:main'?'h0.frachtbriefe.v1':key.startsWith('station:')?prefix+key.slice(8):null;if(k&&!(k in entries)&&valid(k,d.data))entries[k]=d.data;}}catch(e){status.textContent='IndexedDB nicht lesbar; Export abgebrochen: '+e.message;return;}const url=URL.createObjectURL(new Blob([JSON.stringify({format:'h0-device-backup',version:1,entries,serverRevisions:Object.fromEntries(Object.entries(revisions()).filter(([k])=>Object.hasOwn(entries,k)))},null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='H0-Geraetesicherung.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
  status.textContent=Object.keys(entries).length+' lokale Dokumente exportiert.';
 };
@@ -42,7 +57,7 @@ document.getElementById('import').onclick=async()=>{
  if(!confirm('Fehlende Projekte übernehmen? Bestehende Daten bleiben erhalten. Bitte alle anderen H0-Tabs schließen.'))return;
  const docs=await storedDocs();conflicts.replaceChildren();const lines=[];
  for(const [k,v] of entries){
- const old=localStorage.getItem(k),body=JSON.stringify(v),other=docs.get(docKey(k));
+ const old=k==='h0.frachtbriefe.v1'?null:localStorage.getItem(k),body=JSON.stringify(v),other=docs.get(docKey(k));
  const differs=(old!==null&&JSON.stringify(JSON.parse(old))!==body)||(other&&JSON.stringify(other.data)!==body);
  if(differs){
  lines.push(k+': KONFLIKT – nicht überschrieben');
