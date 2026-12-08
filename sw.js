@@ -1,4 +1,4 @@
-const CACHE='h0-offline-v13';
+const CACHE='h0-offline-v14';
 const FILES=['index.html','estw.html','stellwerk.html','fahrplan.html','fahrzeugpark.html','loksteuerung.html','steuerzentrale.html','offline-projects.js','z21-global.js','manifest.webmanifest','sync.html'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('h0-offline-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
