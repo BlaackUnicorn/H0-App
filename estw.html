@@ -7,15 +7,16 @@
 #routeControls[hidden]{display:none!important}#routeControls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#routeList{max-width:250px}#tools button:disabled{opacity:.55}nav #routeCount{color:var(--soft)}
 #turnoutProps[hidden]{display:none!important}
 #commandBar[hidden]{display:none!important}#commandBar{display:flex;align-items:center;gap:12px;flex:0 0 100%;min-height:42px}#processRoute{min-width:120px;font-weight:700}#processRoute:not(:disabled){background:#397c68;border-color:#8bc9b4}#commandText{color:var(--txt);overflow-wrap:anywhere}
+#processRoute[hidden],#zs1Action[hidden]{display:none!important}
 </style></head><body>
-<header><a href="index.html">← Startseite</a><strong>ESTW · Lupenbild</strong><small>Entwicklungsstand 10 · Verarbeiten / Offline-Simulation</small></header>
+<header><a href="index.html">← Startseite</a><strong>ESTW · Lupenbild</strong><small>Entwicklungsstand 11 · Verarbeiten / Offline-Simulation</small></header>
 <nav><button id="build" class="active">Baumodus</button><button id="test">Betrieb</button><button id="symbolTest">Symboltest</button><span id="routeControls" hidden><label>Fahrstraßen <select id="routeList" aria-label="Eingestellte Fahrstraßen"></select></label> <button id="routeRelease" disabled>Auflösen</button> <button id="routeCancel" disabled>Auswahl abbrechen</button> <small id="routeCount"></small></span><button id="rotate">↻ 180°</button><button id="inspect">◉ Auswahlmodus</button><button id="linkSignals">Vorsignal verbinden</button><button id="unlinkSignal" disabled>Verbindung lösen</button><button id="rotateSelected">↻ Feld drehen</button><button id="erase">Löschen</button><button id="undo">Rückgängig</button><label>Zoom <select id="zoom"><option value=".75">75 %</option><option value="1" selected>100 %</option><option value="1.5">150 %</option><option value="2">200 %</option></select></label><button id="save">Speichern</button><button id="export">JSON exportieren</button><label>Import <input id="import" type="file" accept=".json,application/json" style="max-width:180px"></label></nav>
 <main><aside id="sidebar"><h2>BAUSTEINE</h2><label id="markerSettings">Haupt- / Mehrabschnittsignal: Zusatz<select id="markerChoice"><option value="L">Weißes L</option><option value="line">Gelber Strich</option></select></label><div id="tools"></div><div id="props"><label>Projektname<input id="name" maxlength="60" value="ESTW Entwurf"></label><label>Elementbezeichnung<input id="label" maxlength="20" placeholder="z. B. 101"></label><div id="turnoutProps" hidden><label>Weichenadresse (z21 / DCC)<input id="turnoutAddress" type="number" min="1" max="2048" step="1" placeholder="z. B. 12"></label><label style="display:flex;align-items:center;gap:6px;margin-top:8px"><input id="turnoutReverse" type="checkbox" style="width:auto"> Stellrichtung umkehren</label><p style="font-size:11px;color:var(--soft)">Leer = virtuelle Weiche. Adresse und Richtung werden im Gleisplan gespeichert.</p></div></div><p id="help">Baustein wählen und in die schwarze Fläche tippen. Das Raster bleibt unsichtbar.</p></aside><div id="viewport"><svg id="board" xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" aria-label="ESTW Gleisbild"></svg></div></main>
-<footer><div id="commandBar" hidden><button id="processRoute" disabled>Verarbeiten</button><span id="commandText" role="status">Kein Kommando</span></div><div id="legend"><span style="--c:#e2d600">Frei</span><span style="--c:#00d549">Zugfahrstraße</span><span style="--c:#ff2525">Belegt</span><span style="--c:#2855ff">Rangierfahrstraße</span></div><div id="message" role="status">Bereit</div></footer>
+<footer><div id="commandBar" hidden><button id="processRoute" disabled>Verarbeiten</button><button id="zs1Action" disabled>Zs 1</button><span id="commandText" role="status">Kein Kommando</span></div><div id="legend"><span style="--c:#e2d600">Frei</span><span style="--c:#00d549">Zugfahrstraße</span><span style="--c:#ff2525">Belegt</span><span style="--c:#2855ff">Rangierfahrstraße</span></div><div id="message" role="status">Bereit</div></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',CELL=40,COLS=40,ROWS=20,KEY='h0.estw.prototype.v1';
-const types={straight:'A1 · Gleis',route:'A2 · Zugfahrstraße',occupied:'A3 · Belegt',shuntRoute:'A4 · Rangierfahrstraße',left:'B1 · Weiche links',leftBranch:'B2 · Weiche links abzweigend',right:'Weiche rechts',rightBranch:'Weiche rechts abzweigend',multi:'C1 · Mehrabschnittsignal',distant:'C2 · Vorsignal',main:'C3 · Hauptsignal',shunt:'C4 · Sperrsignal Halt',shuntGo:'C5 · Sperrsignal Fahrt',shuntTarget:'D1 · Rangierziel',targetLeft:'D2 · Zugziel links',targetRight:'D3 · Zugziel rechts',marker:'D4 · L-Zeichen',curve:'Kurve unten–rechts',curveLeft:'Kurve unten–links',diagonal:'Diagonal (Altbestand)',cross:'Kreuzung (Altbestand)',end:'Gleisende',number:'Zugnummer',platform:'Bahnsteig'};
+const types={straight:'A1 · Gleis',route:'A2 · Zugfahrstraße',occupied:'A3 · Belegt',shuntRoute:'A4 · Rangierfahrstraße',left:'B1 · Weiche links',leftBranch:'B2 · Weiche links abzweigend',right:'Weiche rechts',rightBranch:'Weiche rechts abzweigend',multi:'C1 · Mehrabschnittsignal',distant:'C2 · Vorsignal',main:'C3 · Hauptsignal',shunt:'C4 · Sperrsignal Halt',shuntGo:'C5 · Sperrsignal Fahrt',shuntTarget:'D1 · Rangierziel',targetLeft:'D2 · Zugziel links',targetRight:'D3 · Zugziel rechts',marker:'D4 · L-Zeichen',curve:'Kurve unten–rechts',curveLeft:'Kurve unten–links',diagonal:'Diagonal (Altbestand)',cross:'Kreuzung (Altbestand)',end:'Gleisende',number:'Zugnummer',platform:'Bahnsteig',processButton:'Taste Verarbeiten',zs1Button:'Taste Zs 1'};
 // Legacy variants remain readable in existing JSON; only base tiles are offered for new builds.
 const legacyPaletteTypes=new Set(['route','occupied','shuntRoute','leftBranch','rightBranch']);
 let inspecting=false,selectedKey=null;let tiles={},history=[],states={},selected='straight',rotation=0,mode='build',erasing=false;
@@ -68,7 +69,7 @@ const ESTWRoutes=(()=>{
    case 'curveLeft':pairs=[['S','W']];break;
    case 'diagonal':pairs=[['SW','NE']];break;
    case 'cross':pairs=[['NW','SE'],['SW','NE']];break;
-   case 'end':case 'number':case 'occupied':return [];
+   case 'end':case 'number':case 'occupied':case 'processButton':case 'zs1Button':return [];
    default:pairs=[['W','E']];
   }
   return pairs.map(pair=>pair.map(d=>rotate(d,t.rot)));
@@ -138,6 +139,7 @@ const ESTWRoutes=(()=>{
    if(memo.has(key))return memo.get(key);
    if(seen.has(key))return 0;
    const r=byStart.get(key),t=board[key];if(!r||!t)return 0;
+   if(r.zs1Until)return 0;
    if(r.kind==='shunt')return shunt(t)?1:3;
    if(t.type==='main')return 1;
    if(t.type!=='multi')return 0;
@@ -145,7 +147,7 @@ const ESTWRoutes=(()=>{
    const v=nextRoute?.kind==='train'&&main(next)&&aspect(r.end,new Set([...seen,key]))===(next.type==='multi'?2:1)?2:1;
    memo.set(key,v);return v;
   }
-  for(const r of routes){result[r.start].aspect=aspect(r.start);result[r.start].track=r.kind==='train'?1:3;}
+  for(const r of routes){result[r.start].aspect=aspect(r.start);if(r.zs1Until)result[r.start].zs1Until=r.zs1Until;result[r.start].track=r.kind==='train'?1:3;}
   return updateDistant(board,result);
  }
  return {find,derive,links,face,startable,targetable,updateDistant};
@@ -170,7 +172,24 @@ function linkClick(key){
 
 
 let activeRoutes=[],routeStart=null,pendingRoute=null,processing=false,blinkStates={};
-function resetRoutes(){activeRoutes=[];routeStart=null;pendingRoute=null;blinkStates={}}
+const ZS1_MS=60000,zsTimers=new Map();
+let zsSelected=false;
+function zsEligible(route){return !!route&&route.kind==='train'&&['main','multi'].includes(tiles[route.start]?.type)}
+function toggleZs1(){
+ if(mode!=='test'||processing)return;
+ if(!zsEligible(pendingRoute)){status('Zuerst Start- und Zugziel wählen. Zs 1 nur an Haupt- und Mehrabschnittssignalen.');return}
+ zsSelected=!zsSelected;status(zsSelected?'Zs 1 vorausgewählt – Verarbeiten drücken.':'Normale Zugfahrstraße vorausgewählt.');routePanel();render();
+}
+function clearZsTimers(){for(const timer of zsTimers.values())clearTimeout(timer);zsTimers.clear()}
+function scheduleZs1(route){
+ if(!route.zs1Until)return;
+ const key=route.start;clearTimeout(zsTimers.get(key));
+ const expire=()=>{if(!activeRoutes.includes(route))return;const remaining=route.zs1Until-Date.now();if(remaining>0){zsTimers.set(key,setTimeout(expire,remaining));return}zsTimers.delete(key);render();if(!processing)status('Zs 1 an '+nameOf(key)+' erloschen. Fahrstraße bleibt festgelegt.');};
+ zsTimers.set(key,setTimeout(expire,Math.max(0,route.zs1Until-Date.now())));
+}
+function controlPlaced(type){return Object.values(tiles).some(t=>t.type===type)}
+
+function resetRoutes(){clearZsTimers();activeRoutes=[];routeStart=null;pendingRoute=null;blinkStates={};zsSelected=false}
 function nameOf(key){return tiles[key]?.label||key}
 function routePanel(){
  const select=$('routeList'),prior=select.value;select.replaceChildren();
@@ -180,52 +199,56 @@ function routePanel(){
  $('routeCancel').disabled=processing||mode!=='test'||routeStart===null;
  $('routeCount').textContent=activeRoutes.length+' eingestellt';
  $('commandBar').hidden=mode!=='test';
- $('processRoute').disabled=mode!=='test'||processing||!pendingRoute;
- $('commandText').textContent=processing?'Verarbeitung läuft …':pendingRoute?(pendingRoute.kind==='train'?'Zugfahrstraße: ':'Rangierfahrstraße: ')+nameOf(pendingRoute.start)+' → '+nameOf(pendingRoute.end):routeStart!==null?'Start: '+nameOf(routeStart)+' · Ziel wählen':'Kein Kommando';
+ $('processRoute').hidden=controlPlaced('processButton');$('zs1Action').hidden=controlPlaced('zs1Button');
+ $('processRoute').disabled=mode!=='test'||processing||!pendingRoute;$('zs1Action').disabled=mode!=='test'||processing||!zsEligible(pendingRoute);$('zs1Action').classList.toggle('active',zsSelected);
+ $('commandText').textContent=processing?'Verarbeitung läuft …':pendingRoute?(zsSelected?'Zs 1: ':pendingRoute.kind==='train'?'Zugfahrstraße: ':'Rangierfahrstraße: ')+nameOf(pendingRoute.start)+' → '+nameOf(pendingRoute.end):routeStart!==null?'Start: '+nameOf(routeStart)+' · Ziel wählen':'Kein Kommando';
  for(const id of ['build','test','symbolTest'])$(id).disabled=processing;
 }
 function routeClick(key){
  if(processing||mode!=='test')return;
  const t=tiles[key];
+ if(t?.type==='processButton'){processRoute();return}if(t?.type==='zs1Button'){toggleZs1();return}
  if(routeStart===null){
   if(!ESTWRoutes.startable(t)){status('Bitte zuerst ein Haupt-, Mehrabschnitts- oder Sperrsignal anklicken.');return}
   if(activeRoutes.some(r=>r.start===key)){status('Dieses Startsignal hat bereits eine Fahrstraße. Zum Auflösen die Auswahl oben verwenden.');return}
   routeStart=key;status('Start '+nameOf(key)+' gewählt – jetzt Zielsignal oder Zielpfeil anklicken.');
- }else if(key===routeStart){routeStart=null;pendingRoute=null;status('Auswahl aufgehoben.')}
+ }else if(key===routeStart){routeStart=null;pendingRoute=null;zsSelected=false;status('Auswahl aufgehoben.')}
  else{
   const result=ESTWRoutes.find(tiles,activeRoutes,routeStart,key);
-  if(result.error){pendingRoute=null;status(result.error+' Anderes Ziel wählen oder Auswahl abbrechen.');render();routePanel();return}
-  pendingRoute=result.route;status('Fahrweg vorausgewählt – zum Einstellen Verarbeiten drücken.');
+  if(result.error){pendingRoute=null;zsSelected=false;status(result.error+' Anderes Ziel wählen oder Auswahl abbrechen.');render();routePanel();return}
+  pendingRoute=result.route;zsSelected=false;status('Fahrweg vorausgewählt – zum Einstellen Verarbeiten drücken.');
  }
  render();routePanel();
 }
 const BLINK_MS=500;
-function movingTurnouts(board,route,current,next,real){
- return route.path.filter(n=>isTurnout(board[n.key])&&(!!(current[n.key]?.diverge??board[n.key].type.endsWith('Branch'))!==!!next[n.key].diverge||real&&board[n.key].address!==undefined)).map(n=>n.key);
+function movingTurnouts(board,route){
+ return route.path.filter(n=>isTurnout(board[n.key])).map(n=>n.key).reverse();
 }
-async function blinkTurnouts(keys,next,paint,wait=ms=>new Promise(r=>setTimeout(r,ms))){
- if(!keys.length)return;
- for(let phase=0;phase<6;phase++){
-  paint(Object.fromEntries(keys.map(k=>[k,{diverge:next[k].diverge,blinkOff:phase%2===1}])));
-  await wait(BLINK_MS);
+async function runTurnouts(keys,next,send,paint,settle,wait=ms=>new Promise(r=>setTimeout(r,ms))){
+ for(const key of keys){
+  const blink=async()=>{for(let phase=0;phase<6;phase++){paint({[key]:{diverge:next[key].diverge,blinkOff:phase%2===1}});await wait(BLINK_MS)}};
+  const results=await Promise.allSettled([send(key),blink()]);
+  const failure=results.find(r=>r.status==='rejected');if(failure)throw failure.reason;
+  settle(key,next[key].diverge);paint({});
  }
 }
 async function processRoute(){
  if(mode!=='test'||processing||!pendingRoute)return;
  const checked=ESTWRoutes.find(tiles,activeRoutes,pendingRoute.start,pendingRoute.end);
- if(checked.error){pendingRoute=null;routeStart=null;render();routePanel();status(checked.error);return}
- const route=checked.route,next=ESTWRoutes.derive(tiles,[...activeRoutes,route],states);
- processing=true;pendingRoute=route;controls();routePanel();status('Verarbeiten: Weichen werden gestellt …');
+ if(checked.error){pendingRoute=null;routeStart=null;zsSelected=false;render();routePanel();status(checked.error);return}
+ const route=checked.route,useZs1=zsSelected;if(useZs1&&!zsEligible(route)){status('Zs 1 für diese Fahrstraße nicht zulässig.');return}const next=ESTWRoutes.derive(tiles,[...activeRoutes,route],states);
+ processing=true;pendingRoute=route;controls();routePanel();render();status('Verarbeiten: Weichen werden gestellt …');
  try{
   const send=prepareRouteSend(route,next);
-  const keys=movingTurnouts(tiles,route,states,next,realTurnouts);
-  // Wait for both the complete display cycle and every command. Failure never commits the route.
-  const results=await Promise.allSettled([send(),blinkTurnouts(keys,next,v=>{blinkStates=v;render()})]);
-  const failure=results.find(r=>r.status==='rejected');if(failure)throw failure.reason;
-  activeRoutes.push(route);states=next;
-  status((route.kind==='train'?'Zugfahrstraße':'Rangierfahrstraße')+' '+nameOf(route.start)+' → '+nameOf(route.end)+' eingestellt.'+(realTurnouts?' · Sollstellung, Endlage vor Ort prüfen.':''));
+  const keys=movingTurnouts(tiles,route);
+  await runTurnouts(keys,next,send,v=>{blinkStates=v;render()},(key,diverge)=>{(states[key]||(states[key]={})).diverge=diverge});
+  if(useZs1)route.zs1Until=Date.now()+ZS1_MS;
+  activeRoutes.push(route);states=ESTWRoutes.derive(tiles,activeRoutes,states);
+  if(useZs1)scheduleZs1(route);
+  status((useZs1?'Zs 1 (60 Sekunden)':route.kind==='train'?'Zugfahrstraße':'Rangierfahrstraße')+' '+nameOf(route.start)+' → '+nameOf(route.end)+' eingestellt.'+(realTurnouts?' · Sollstellung, Endlage vor Ort prüfen.':''));
+
  }catch(e){status(e.message||'Fahrstraße nicht eingestellt.')}
- finally{blinkStates={};pendingRoute=null;routeStart=null;processing=false;render();controls();routePanel()}
+ finally{blinkStates={};pendingRoute=null;routeStart=null;zsSelected=false;processing=false;render();controls();routePanel()}
 }
 function setMode(next){
  if(processing)return;mode=next;clearLinkMode();inspecting=false;selectedKey=null;erasing=false;resetRoutes();
@@ -269,12 +292,14 @@ function symbol(parent,t,state={},preview=false){
  if(!distant&&!shunt&&(t.marker??'L')==='L'){
  mark('L');
  }else{fullTrack();if(!distant)mark('line')}
- const stem=shunt?R:c;
+ const zsOn=!distant&&!shunt&&state.zs1Until>Date.now();
+ const stem=shunt||zsOn?R:c;
  line('M13 25.5 V29.5 M13 27.5 H22',stem,1);
  if(shunt)el('rect',{x:21,y:25.25,width:4.5,height:4.5,fill:c},group);
  else if(distant)shape('M20 25.25 H24 A2.25 2.25 0 0 1 24 29.75 H20 Z',c);
  else if(kind==='multi')shape('M23 25 H27 A2.5 2.5 0 0 1 27 30 H23 A2.5 2.5 0 0 1 23 25 Z',c);
  else shape('M20 25 H25 A2.5 2.5 0 0 1 25 30 H20 Z',c);
+ if(zsOn)el('circle',{cx:kind==='multi'?25:23.5,cy:27.5,r:1.55,fill:W,'data-zs1':'true'},group);
  if(!distant&&(t.label||preview))text(t.rot===180?29:11,t.rot===180?14:29,t.label||(shunt?'R1':'A'),R,5.5,parent,t.rot===180?'start':'end');
  break}
  case 'marker':case 'shuntTarget':
@@ -283,10 +308,11 @@ function symbol(parent,t,state={},preview=false){
  case 'targetLeft':case 'targetRight':{
  const right=kind==='targetRight';line('M0 20 H17 M23 20 H40',trackColor,1,group);
  shape(right?'M18 16.5 L23 20 L18 23.5 Z':'M22 16.5 L17 20 L22 23.5 Z',Y,group);break}
+ case 'processButton':case 'zs1Button':{const enabled=preview||mode==='build'||mode==='test'&&!processing&&(kind==='processButton'?!!pendingRoute:zsEligible(pendingRoute));const active=kind==='zs1Button'&&zsSelected&&!preview&&mode==='test';el('rect',{x:1,y:13,width:38,height:14,rx:1,fill:active?'#345e4c':enabled?'#242424':'#101010',stroke:active?'#eeeeee':enabled?'#bdbdbd':'#666666','stroke-width':.8},parent);text(20,22,kind==='processButton'?'Verarbeiten':'Zs 1',enabled||active?W:'#777777',5.5,parent);break}
  case 'number':el('rect',{x:1,y:10,width:38,height:18,fill:'#000',stroke:'#a4a8aa','stroke-width':1.5},group);text(20,23,t.label||'12345',W,8);break;
  case 'platform':fullTrack();el('rect',{x:0,y:28,width:40,height:4,fill:'#74797d'},group);break;
  }
- if(t.label&&!['number','multi','main','distant','shunt','shuntGo'].includes(kind)&&!preview)text(20,36,t.label,W,5.5);
+ if(t.label&&!['number','multi','main','distant','shunt','shuntGo','processButton','zs1Button'].includes(kind)&&!preview)text(20,36,t.label,W,5.5);
 }
 function status(s){$('message').textContent=s}
 function snapshot(){history.push(JSON.stringify(tiles));if(history.length>60)history.shift();$('undo').disabled=!history.length}
@@ -298,15 +324,15 @@ function routeSelectionFrame(parent,t){
 }
 function render(){const b=$('board');b.replaceChildren();for(const [key,t] of Object.entries(tiles)){const [x,y]=key.split(',').map(Number);const g=el('g',{transform:'translate('+x*CELL+' '+y*CELL+')'},b);symbol(g,t,{...states[key],...blinkStates[key]});if(mode==='test'&&(key===routeStart||key===pendingRoute?.end))routeSelectionFrame(g,t);if((inspecting&&key===selectedKey)||(linkMode&&(key===linkSource||key===tiles[linkSource]?.distantTarget)))el('rect',{x:1,y:1,width:38,height:38,fill:'none',stroke:'#a6e2c0','stroke-dasharray':'2 2'},g)} }
 function refreshSignalPreviews(){for(const b of $('tools').children){if(!['main','multi'].includes(b.dataset.type))continue;const s=b.querySelector('svg');s.replaceChildren();symbol(s,{type:b.dataset.type,rot:0,label:'',marker:$('markerChoice').value},{},true)}}
-function controls(){updateTurnoutFields();$('linkSignals').disabled=mode!=='build';$('linkSignals').classList.toggle('active',linkMode);$('unlinkSignal').disabled=mode!=='build'||!linkMode||!tiles[linkSource]?.distantTarget;$('inspect').classList.toggle('active',inspecting);$('rotateSelected').disabled=mode!=='build';$('inspect').disabled=mode!=='build';for(const b of $('tools').children){b.classList.toggle('active',b.dataset.type===selected&&!erasing&&mode==='build');b.disabled=mode!=='build'}$('erase').classList.toggle('active',erasing);$('build').classList.toggle('active',mode==='build');$('test').classList.toggle('active',mode==='test');$('symbolTest').classList.toggle('active',mode==='symbol');$('routeControls').hidden=mode!=='test';$('undo').disabled=mode!=='build'||!history.length;$('import').disabled=mode!=='build';$('rotate').disabled=mode!=='build';$('erase').disabled=mode!=='build';$('help').textContent=mode==='build'?(linkMode?'Vorsignal anklicken, danach das zugehörige Haupt- oder Mehrabschnittssignal. Zum Trennen Vorsignal auswählen und Verbindung lösen.':'Baustein wählen und in die schwarze Fläche tippen. Drehen gilt für den nächsten Baustein.'):mode==='test'?'Betrieb: Start und Ziel wählen, Fahrweg prüfen und unten links Verarbeiten drücken. Offline ausschließlich Simulation.':'Symboltest: Weichen, Signalbilder und Gleisfarben einzeln prüfen.'}
+function controls(){updateTurnoutFields();$('linkSignals').disabled=mode!=='build';$('linkSignals').classList.toggle('active',linkMode);$('unlinkSignal').disabled=mode!=='build'||!linkMode||!tiles[linkSource]?.distantTarget;$('inspect').classList.toggle('active',inspecting);$('rotateSelected').disabled=mode!=='build';$('inspect').disabled=mode!=='build';for(const b of $('tools').children){b.classList.toggle('active',b.dataset.type===selected&&!erasing&&mode==='build');b.disabled=mode!=='build'}$('erase').classList.toggle('active',erasing);$('build').classList.toggle('active',mode==='build');$('test').classList.toggle('active',mode==='test');$('symbolTest').classList.toggle('active',mode==='symbol');$('routeControls').hidden=mode!=='test';$('undo').disabled=mode!=='build'||!history.length;$('import').disabled=mode!=='build';$('rotate').disabled=mode!=='build';$('erase').disabled=mode!=='build';$('help').textContent=mode==='build'?(linkMode?'Vorsignal anklicken, danach das zugehörige Haupt- oder Mehrabschnittssignal. Zum Trennen Vorsignal auswählen und Verbindung lösen.':'Baustein wählen und in die schwarze Fläche tippen. Drehen gilt für den nächsten Baustein.'):mode==='test'?'Betrieb: Start und Ziel wählen, Fahrweg prüfen und Verarbeiten im Gleisbild drücken (Taste im Baumodus platzieren). Offline ausschließlich Simulation.':'Symboltest: Weichen, Signalbilder und Gleisfarben einzeln prüfen.'}
 function payload(){return {format:'h0-estw-draft',version:1,name:$('name').value,tiles}}
 function validate(p){if(!p||p.format!=='h0-estw-draft'||p.version!==1||typeof p.name!=='string'||p.name.length>60||!p.tiles||typeof p.tiles!=='object'||Array.isArray(p.tiles))throw Error('Ungültiger ESTW-Entwurf');const out={};for(const [k,t] of Object.entries(p.tiles)){if(!/^\d{1,2},\d{1,2}$/.test(k))throw Error('Ungültige Position');const [x,y]=k.split(',').map(Number);if(x>=COLS||y>=ROWS||k!==x+','+y||!t||!Object.hasOwn(types,t.type)||![0,90,180,270].includes(t.rot)||typeof t.label!=='string'||t.label.length>20)throw Error('Ungültiger Baustein');out[k]={type:t.type,rot:t.rot,label:t.label,marker:t.marker==='line'?'line':'L'};if(t.address!==undefined){if(!isTurnout(t)||!validAddress(t.address))throw Error('Ungültige Weichenadresse');out[k].address=t.address}if(t.reversed!==undefined){if(!isTurnout(t)||typeof t.reversed!=='boolean')throw Error('Ungültige Stellrichtung');if(t.reversed)out[k].reversed=true}if(t.distantTarget!==undefined){if(t.type!=='distant'||typeof t.distantTarget!=='string')throw Error('Ungültige Vorsignalverbindung');out[k].distantTarget=t.distantTarget}}for(const t of Object.values(out))if(t.distantTarget!==undefined&&!['main','multi'].includes(out[t.distantTarget]?.type))throw Error('Vorsignalziel fehlt oder ist ungültig');return {name:p.name,tiles:out}}
 function load(p){const v=validate(p);tiles=v.tiles;clearLinkMode();$('name').value=v.name;resetRoutes();states=mode==='test'?ESTWRoutes.derive(tiles,[]):{};history=[];$('undo').disabled=true;render();routePanel();controls()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(payload()));status('Entwurf lokal in diesem Browser gespeichert')}catch(e){status('Speichern fehlgeschlagen: JSON exportieren')}}
 for(const [type,title] of Object.entries(types)){if(legacyPaletteTypes.has(type))continue;const b=document.createElement('button');b.dataset.type=type;b.title=title;const s=el('svg',{viewBox:'0 0 40 40'},b);symbol(s,{type,rot:0,label:'',marker:$('markerChoice').value},{},true);b.append(document.createTextNode(title));b.onclick=()=>{if(mode!=='build')return;selected=type;clearLinkMode();erasing=false;inspecting=false;selectedKey=null;controls()};$('tools').append(b)}
 $('board').addEventListener('click',e=>{const r=$('board').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*COLS/r.width),y=Math.floor((e.clientY-r.top)*ROWS/r.height);if(x<0||x>=COLS||y<0||y>=ROWS)return;const k=x+','+y,t=tiles[k];if(mode==='test'){routeClick(k);return}if(mode==='symbol'){if(!t)return;const st=states[k]||(states[k]={});if(['left','right','leftBranch','rightBranch'].includes(t.type))st.diverge=!(st.diverge??t.type.endsWith('Branch'));else if(['multi','main','distant','shunt','shuntGo'].includes(t.type))st.aspect=((st.aspect??(t.type==='shuntGo'?1:0))+1)%(t.type==='multi'?3:2);else st.track=((st.track??({route:1,occupied:2,shuntRoute:3}[t.type]||0))+1)%4;ESTWRoutes.updateDistant(tiles,states);render();return}if(linkMode){linkClick(k);return}if(inspecting){selectedKey=t?k:null;if(t){$('label').value=t.label;$('markerChoice').value=t.marker||'L';refreshSignalPreviews();status('Feld '+k+' ausgewählt')}controls();render();return}if(erasing&&!t)return;snapshot();removeIncoming(k);if(erasing)delete tiles[k];else tiles[k]={type:selected,rot:rotation,label:$('label').value,marker:$('markerChoice').value};delete states[k];render();save()});
-$('turnoutAddress').onchange=$('turnoutReverse').onchange=saveTurnoutFields;$('linkSignals').onclick=()=>{if(mode!=='build')return;linkMode=!linkMode;linkSource=null;inspecting=false;selectedKey=null;erasing=false;controls();render();status(linkMode?'Vorsignal auswählen.':'Verbindungsmodus beendet.')};$('unlinkSignal').onclick=()=>{if(mode!=='build'||!linkMode||!tiles[linkSource]?.distantTarget)return;snapshot();delete tiles[linkSource].distantTarget;linkSource=null;save();controls();render();status('Vorsignalverbindung gelöst.')};$('inspect').onclick=()=>{clearLinkMode();inspecting=!inspecting;erasing=false;controls()};$('rotateSelected').onclick=()=>{if(mode==='build'&&selectedKey&&tiles[selectedKey]){snapshot();tiles[selectedKey].rot=(tiles[selectedKey].rot+180)%360;render();save()}};$('label').onchange=$('markerChoice').onchange=()=>{refreshSignalPreviews();if(mode==='build'&&inspecting&&selectedKey&&tiles[selectedKey]){snapshot();tiles[selectedKey].label=$('label').value;tiles[selectedKey].marker=$('markerChoice').value;render();save()}};$('build').onclick=()=>{if(mode==='test'&&activeRoutes.length&&!confirm('Betrieb verlassen und alle angezeigten Fahrstraßen auflösen?'))return;setMode('build')};$('test').onclick=()=>{if(mode!=='test'){setMode('test');status('Startsignal wählen.')}};$('symbolTest').onclick=()=>{if(mode==='test'&&activeRoutes.length&&!confirm('Alle simulierten Fahrstraßen auflösen und Symboltest öffnen?'))return;setMode('symbol')};$('processRoute').onclick=processRoute;$('routeCancel').onclick=()=>{if(processing)return;routeStart=null;pendingRoute=null;render();routePanel();status('Startauswahl aufgehoben.')};$('routeRelease').onclick=()=>{if(processing||mode!=='test')return;pendingRoute=null;const start=$('routeList').value;activeRoutes=activeRoutes.filter(r=>r.start!==start);routeStart=null;states=ESTWRoutes.derive(tiles,activeRoutes,states);render();routePanel();status('Fahrstraße '+nameOf(start)+' aufgelöst.');};$('rotate').onclick=()=>{rotation=(rotation+180)%360;status('Drehung: '+rotation+'°')};$('erase').onclick=()=>{clearLinkMode();erasing=!erasing;inspecting=false;selectedKey=null;controls()};$('undo').onclick=()=>{if(mode==='build'&&history.length){tiles=JSON.parse(history.pop());linkSource=null;selectedKey=null;states={};render();save();controls();$('undo').disabled=!history.length}};$('zoom').onchange=()=>{const z=Number($('zoom').value);$('board').setAttribute('width',1600*z);$('board').setAttribute('height',800*z)};$('save').onclick=save;$('name').onchange=save;
+$('turnoutAddress').onchange=$('turnoutReverse').onchange=saveTurnoutFields;$('linkSignals').onclick=()=>{if(mode!=='build')return;linkMode=!linkMode;linkSource=null;inspecting=false;selectedKey=null;erasing=false;controls();render();status(linkMode?'Vorsignal auswählen.':'Verbindungsmodus beendet.')};$('unlinkSignal').onclick=()=>{if(mode!=='build'||!linkMode||!tiles[linkSource]?.distantTarget)return;snapshot();delete tiles[linkSource].distantTarget;linkSource=null;save();controls();render();status('Vorsignalverbindung gelöst.')};$('inspect').onclick=()=>{clearLinkMode();inspecting=!inspecting;erasing=false;controls()};$('rotateSelected').onclick=()=>{if(mode==='build'&&selectedKey&&tiles[selectedKey]){snapshot();tiles[selectedKey].rot=(tiles[selectedKey].rot+180)%360;render();save()}};$('label').onchange=$('markerChoice').onchange=()=>{refreshSignalPreviews();if(mode==='build'&&inspecting&&selectedKey&&tiles[selectedKey]){snapshot();tiles[selectedKey].label=$('label').value;tiles[selectedKey].marker=$('markerChoice').value;render();save()}};$('build').onclick=()=>{if(mode==='test'&&activeRoutes.length&&!confirm('Betrieb verlassen und alle angezeigten Fahrstraßen auflösen?'))return;setMode('build')};$('test').onclick=()=>{if(mode!=='test'){setMode('test');status('Startsignal wählen.')}};$('symbolTest').onclick=()=>{if(mode==='test'&&activeRoutes.length&&!confirm('Alle simulierten Fahrstraßen auflösen und Symboltest öffnen?'))return;setMode('symbol')};$('processRoute').onclick=processRoute;$('zs1Action').onclick=toggleZs1;$('routeCancel').onclick=()=>{if(processing)return;routeStart=null;pendingRoute=null;zsSelected=false;render();routePanel();status('Startauswahl aufgehoben.')};$('routeRelease').onclick=()=>{if(processing||mode!=='test')return;pendingRoute=null;zsSelected=false;const start=$('routeList').value;clearTimeout(zsTimers.get(start));zsTimers.delete(start);activeRoutes=activeRoutes.filter(r=>r.start!==start);routeStart=null;states=ESTWRoutes.derive(tiles,activeRoutes,states);render();routePanel();status('Fahrstraße '+nameOf(start)+' aufgelöst.');};$('rotate').onclick=()=>{rotation=(rotation+180)%360;status('Drehung: '+rotation+'°')};$('erase').onclick=()=>{clearLinkMode();erasing=!erasing;inspecting=false;selectedKey=null;controls()};$('undo').onclick=()=>{if(mode==='build'&&history.length){tiles=JSON.parse(history.pop());linkSource=null;selectedKey=null;states={};render();save();controls();$('undo').disabled=!history.length}};$('zoom').onchange=()=>{const z=Number($('zoom').value);$('board').setAttribute('width',1600*z);$('board').setAttribute('height',800*z)};$('save').onclick=save;$('name').onchange=save;
 $('export').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(payload(),null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='estw-entwurf.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
-$('import').onchange=async()=>{const f=$('import').files[0];if(!f)return;try{if(f.size>1000000)throw Error('Datei zu groß');const p=JSON.parse(await f.text());validate(p);if(Object.keys(tiles).length&&!confirm('Aktuellen Entwurf durch Import ersetzen?'))return;load(p);save()}catch(e){status(e.message)}finally{$('import').value=''}};
+$('import').onchange=async()=>{const f=$('import').files[0];if(!f)return;try{if(f.size>1000000)throw Error('Datei zu groß');const p=JSON.parse(await f.text());if(mode!=='build'||processing)throw Error('Import nur im Baumodus möglich.');validate(p);if(Object.keys(tiles).length&&!confirm('Aktuellen Entwurf durch Import ersetzen?'))return;load(p);save()}catch(e){status(e.message)}finally{$('import').value=''}};
 try{const old=localStorage.getItem(KEY);if(old)load(JSON.parse(old));else render()}catch(e){status('Gespeicherter Entwurf konnte nicht gelesen werden; bitte sichern.')}$('undo').disabled=true;controls();routePanel();
 </script></body></html>
