@@ -9,7 +9,7 @@
 #commandBar[hidden]{display:none!important}#commandBar{display:flex;align-items:center;gap:12px;flex:0 0 100%;min-height:42px}#processRoute{min-width:120px;font-weight:700}#processRoute:not(:disabled){background:#397c68;border-color:#8bc9b4}#commandText{color:var(--txt);overflow-wrap:anywhere}
 #processRoute[hidden],#zs1Action[hidden]{display:none!important}
 </style></head><body>
-<header><a href="index.html">← Startseite</a><strong>ESTW · Lupenbild</strong><small>Entwicklungsstand 12 · Verarbeiten / Offline-Simulation</small></header>
+<header><a href="index.html">← Startseite</a><strong>ESTW · Lupenbild</strong><small>Entwicklungsstand 13 · Verarbeiten / Offline-Simulation</small></header>
 <nav><button id="build" class="active">Baumodus</button><button id="test">Betrieb</button><button id="symbolTest">Symboltest</button><span id="routeControls" hidden><label>Fahrstraßen <select id="routeList" aria-label="Eingestellte Fahrstraßen"></select></label> <button id="routeRelease" disabled>Auflösen</button> <button id="routeCancel" disabled>Auswahl abbrechen</button> <small id="routeCount"></small></span><button id="rotate">↻ 180°</button><button id="inspect">◉ Auswahlmodus</button><button id="linkSignals">Vorsignal verbinden</button><button id="unlinkSignal" disabled>Verbindung lösen</button><button id="rotateSelected">↻ Feld drehen</button><button id="erase">Löschen</button><button id="undo">Rückgängig</button><label>Zoom <select id="zoom"><option value=".75">75 %</option><option value="1" selected>100 %</option><option value="1.5">150 %</option><option value="2">200 %</option></select></label><button id="save">Speichern</button><button id="export">JSON exportieren</button><label>Import <input id="import" type="file" accept=".json,application/json" style="max-width:180px"></label></nav>
 <main><aside id="sidebar"><h2>BAUSTEINE</h2><label id="markerSettings">Hauptsignal: Zusatz<select id="markerChoice"><option value="L">Weißes L</option><option value="line">Gelber Strich</option></select></label><div id="tools"></div><div id="props"><label>Projektname<input id="name" maxlength="60" value="ESTW Entwurf"></label><label>Elementbezeichnung<input id="label" maxlength="20" placeholder="z. B. 101"></label><div id="turnoutProps" hidden><label>Weichenadresse (z21 / DCC)<input id="turnoutAddress" type="number" min="1" max="2048" step="1" placeholder="z. B. 12"></label><label style="display:flex;align-items:center;gap:6px;margin-top:8px"><input id="turnoutReverse" type="checkbox" style="width:auto"> Stellrichtung umkehren</label><p style="font-size:11px;color:var(--soft)">Leer = virtuelle Weiche. Adresse und Richtung werden im Gleisplan gespeichert.</p></div></div><p id="help">Baustein wählen und in die schwarze Fläche tippen. Das Raster bleibt unsichtbar.</p></aside><div id="viewport"><svg id="board" xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" aria-label="ESTW Gleisbild"></svg></div></main>
 <footer><div id="commandBar" hidden><button id="processRoute" disabled>Verarbeiten</button><button id="zs1Action" disabled>Zs 1</button><span id="commandText" role="status">Kein Kommando</span></div><div id="legend"><span style="--c:#e2d600">Frei</span><span style="--c:#00d549">Zugfahrstraße</span><span style="--c:#ff2525">Belegt</span><span style="--c:#2855ff">Rangierfahrstraße</span></div><div id="message" role="status">Bereit</div></footer>
@@ -306,19 +306,19 @@ function symbol(parent,t,state={},preview=false){
  mark('L');
  }else{fullTrack();if(!distant)mark('line')}
  const stem=kenn?'#555555':shunt||special?R:c;
- line('M13 25.5 V29.5 M13 27.5 H22',stem,1);
+ line(special?'M13 25.5 V29.5 M13 27.5 H20':'M13 25.5 V29.5 M13 27.5 H22',stem,1);
  if(shunt)el('rect',{x:21,y:25.25,width:4.5,height:4.5,fill:c},group);
  else if(distant)shape('M20 25.25 H24 A2.25 2.25 0 0 1 24 29.75 H20 Z',c);
  else if(combined){
   if(special){
-   // Cut out the lower middle of the existing combined head, leaving its red upper section.
-   shape('M23 25 H27 A2.5 2.5 0 0 1 27 30 V27.4 H23 V30 A2.5 2.5 0 0 1 23 25 Z',R);
-   if(special==='shunt')el('rect',{x:23.2,y:27.6,width:3.6,height:2.2,fill:W,'data-sh1':'true'},group);
-   else if(special==='zs1')el('circle',{cx:25,cy:28.7,r:1.25,fill:W,'data-zs1':'true'},group);
-   else el('path',{d:'M23.5 27.6 H26.5 L25 30.1 Z',fill:Y,transform:'rotate('+(-t.rot)+' 25 28.85)','data-zs7':'true'},group);
-  }else shape('M23 25 H27 A2.5 2.5 0 0 1 27 30 H23 A2.5 2.5 0 0 1 23 25 Z',c);
+   // Mast-side (left at 0 degrees) cutout; the remaining head retains its red rounded end.
+   shape('M23.4 25 H25 A2.5 2.5 0 0 1 25 30 H23.4 Z',R);
+   if(special==='shunt')el('rect',{x:20,y:25,width:3,height:5,fill:W,'data-sh1':'true'},group);
+   else if(special==='zs1')el('circle',{cx:21.5,cy:27.5,r:1.45,fill:W,'data-zs1':'true'},group);
+   else el('path',{d:'M20 26 H23 L21.5 29 Z',fill:Y,transform:'rotate('+(-t.rot)+' 21.5 27.5)','data-zs7':'true'},group);
+  }else shape('M20 25 H25 A2.5 2.5 0 0 1 25 30 H20 Z',c);
  }
- else shape('M20 25 H25 A2.5 2.5 0 0 1 25 30 H20 Z',c);
+ else shape('M23 25 H27 A2.5 2.5 0 0 1 27 30 H23 A2.5 2.5 0 0 1 23 25 Z',c);
  if(!distant&&(t.label||preview))text(t.rot===180?29:11,t.rot===180?14:29,t.label||(shunt?'R1':'A'),R,5.5,parent,t.rot===180?'start':'end');
  break}
  case 'marker':case 'shuntTarget':
@@ -336,7 +336,7 @@ function symbol(parent,t,state={},preview=false){
 function status(s){$('message').textContent=s}
 function snapshot(){history.push(JSON.stringify(tiles));if(history.length>60)history.shift();$('undo').disabled=!history.length}
 function routeSelectionFrame(parent,t){
- const bounds={main:[10.8,23.2,18.2,8.6],multi:[10.8,23.2,20.2,8.6],shunt:[10.8,23.2,16.2,8.6],shuntGo:[10.8,23.2,16.2,8.6],targetLeft:[15.5,15,9,10],targetRight:[15.5,15,9,10],shuntTarget:[14.5,7.5,9,10]}[t.type];
+ const bounds={main:[10.8,23.2,20.2,8.6],multi:[10.8,23.2,18.2,8.6],shunt:[10.8,23.2,16.2,8.6],shuntGo:[10.8,23.2,16.2,8.6],targetLeft:[15.5,15,9,10],targetRight:[15.5,15,9,10],shuntTarget:[14.5,7.5,9,10]}[t.type];
  if(!bounds)return;
  const [x,y,width,height]=bounds;
  el('rect',{x,y,width,height,transform:'rotate('+t.rot+' 20 20)',fill:'none',stroke:'#c2c2c2','stroke-width':.8,'stroke-dasharray':'2 1.5','pointer-events':'none','data-route-selection':'true'},parent);
