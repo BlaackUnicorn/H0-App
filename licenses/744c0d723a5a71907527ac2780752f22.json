@@ -1,0 +1,18 @@
+{
+  "payload": {
+    "license_id": "744c0d723a5a71907527ac2780752f22",
+    "revision": 1,
+    "enabled": true,
+    "permissions": [
+      "fahrzeugpark",
+      "loksteuerung",
+      "nutzerverwaltung",
+      "stellwerke_bedienen",
+      "stellwerkseditor",
+      "steuerzentrale",
+      "systemeinstellungen",
+      "weichentest"
+    ]
+  },
+  "signature": "yOlP9Rf2ViRFEfc2p3gQgZcoVQLWlFJiXXgUQcRwjZGgfG2ONftK2tebiz7V5RwGR/yrkl5hsDOC5XGZ6LyDAg=="
+}
